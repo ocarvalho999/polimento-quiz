@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Polimento Rápido em 14 Dias</title>
+<meta name="description" content="Descubra em 40 segundos quanto você pode ganhar polindo faróis.">
+<style>
+  :root {
+    --bg: #131110;
+    --bg-2: #1b1815;
+    --surface: #211d19;
+    --surface-2: #2a2521;
+    --border: #3a332b;
+    --text: #f3ede2;
+    --text-muted: #a89c89;
+    --accent: #ffb020;
+    --accent-ink: #2a1c00;
+    --accent-soft: rgba(255, 176, 32, 0.14);
+    --clarity: #7fe3ee;
+    --clarity-soft: rgba(127, 227, 238, 0.16);
+    --danger: #e8734a;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 9px;
+    --shadow-lift: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f1ece0;
+    --bg-2: #e9e2d2;
+    --surface: #fffdf8;
+    --surface-2: #f2ead9;
+    --border: #ddd0b6;
+    --text: #211c14;
+    --text-muted: #6f6350;
+    --accent: #b46c00;
+    --accent-ink: #fff6e4;
+    --accent-soft: rgba(180, 108, 0, 0.1);
+    --clarity: #0a8fa0;
+    --clarity-soft: rgba(10, 143, 160, 0.1);
+    --danger: #b4441f;
+    --shadow-lift: 0 20px 50px -24px rgba(60, 45, 10, 0.35);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f1ece0;
+      --bg-2: #e9e2d2;
+      --surface: #fffdf8;
+      --surface-2: #f2ead9;
+      --border: #ddd0b6;
+      --text: #211c14;
+      --text-muted: #6f6350;
+      --accent: #b46c00;
+      --accent-ink: #fff6e4;
+      --accent-soft: rgba(180, 108, 0, 0.1);
+      --clarity: #0a8fa0;
+      --clarity-soft: rgba(10, 143, 160, 0.1);
+      --danger: #b4441f;
+      --shadow-lift: 0 20px 50px -24px rgba(60, 45, 10, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .stage {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    isolation: isolate;
+  }
+
+  .beam {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% -5%, var(--accent-soft), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 100%, var(--clarity-soft), transparent 65%),
+      var(--bg);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+    padding: 28px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .brand-row .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .gauge {
+    display: flex;
+    gap: 5px;
+  }
+  .gauge span {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+    position: relative;
+  }
+  .gauge span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--accent), var(--clarity));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .gauge span.filled::after { transform: scaleX(1); }
+
+  .step-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .headline {
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    font-size: clamp(22px, 5.6vw, 27px);
+    line-height: 1.12;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .headline em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 42ch;
+  }
+
+  .question {
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .option:hover { border-color: var(--accent); }
+  .option:active { transform: scale(0.99); }
+  .option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .option .sub {
+    font-weight: 500;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .option[disabled] { cursor: default; }
+  .option:not(.selected)[disabled] { opacity: 0.45; }
+
+  .reason {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    background: var(--clarity-soft);
+    border: 1px solid color-mix(in srgb, var(--clarity) 35%, transparent);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+    animation: rise 0.35s ease both;
+  }
+  .reason .mark {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--clarity);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .calc-badge {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    animation: rise 0.3s ease both;
+  }
+  .calc-badge b { color: var(--accent); font-size: 15px; }
+
+  .reason-standard {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    padding: 0 2px;
+    animation: rise 0.4s ease both;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    border-radius: var(--radius-md);
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 82%, black));
+    color: var(--accent-ink);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+
+  .footnote {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .lens-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .lens {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .lens .tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+  }
+  .lens-before {
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15), transparent 60%),
+      linear-gradient(135deg, #7a5a1e, #4a3a1a 60%, #2c2416);
+    filter: blur(1.5px) saturate(0.7);
+  }
+  .lens-before::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(0,0,0,0.12) 0 2px, transparent 2px 6px);
+  }
+  .lens-after {
+    background:
+      radial-gradient(circle at 32% 28%, #ffffff, var(--clarity) 35%, #0d6b78 100%);
+  }
+  .lens-after::after {
+    content: "";
+    position: absolute;
+    top: 14%;
+    left: 20%;
+    width: 22%;
+    height: 40%;
+    background: rgba(255,255,255,0.75);
+    border-radius: 50%;
+    filter: blur(3px);
+    transform: rotate(-20deg);
+  }
+
+  .result-figure {
+    text-align: center;
+    padding: 18px 12px 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--border);
+  }
+  .result-figure .eyebrow {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .result-figure .amount {
+    font-family: Arial, sans-serif;
+    font-weight: 800;
+    font-size: clamp(34px, 11vw, 46px);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    margin: 4px 0 2px;
+  }
+  .result-figure .detail {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .summary-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .summary-lines b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .proof-line {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .proof-line b { font-variant-numeric: tabular-nums; }
+
+  .includes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .includes li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .includes li::before {
+    content: "✓";
+    color: var(--clarity);
+    font-weight: 900;
+    flex: none;
+  }
+
+  .offer-headline {
+    margin: 0;
+    font-weight: 800;
+    font-size: 17px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .offer-box {
+    text-align: center;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px dashed color-mix(in srgb, var(--accent) 50%, var(--border));
+    background: var(--surface-2);
+  }
+  .offer-box .price {
+    font-family: Arial, sans-serif;
+    font-weight: 800;
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0;
+  }
+  .offer-box .price small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .urgency {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--danger);
+  }
+
+  .screen { display: flex; flex-direction: column; gap: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reason, .calc-badge, .reason-standard { animation: none; }
+    .gauge span::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="beam" aria-hidden="true"></div>
+<div class="stage">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById("card");
+  var CHECKOUT_URL = "https://lastlink.com/p/C77B568BC/checkout-payment/";
+
+  var HOURS_DATA = [
+    { label: "Até 8 horas", services: 3, weekly: 1350,
+      feedback: "Com apenas 8 horas por semana você já tem potencial de R$ 1.350. Isso é mais do que muita gente ganha trabalhando o mês inteiro." },
+    { label: "12 horas", services: 5, weekly: 2250,
+      feedback: "Com 12 horas seu potencial sobe para R$ 2.250 por semana. Um bom extra que muda o final do mês." },
+    { label: "16 horas ou mais", services: 7, weekly: 3150,
+      feedback: "Com 16 horas ou mais você tem potencial de mais de R$ 3.000 por semana. Isso já é renda principal para muita gente." }
+  ];
+
+  var HOURS_REASON_STANDARD =
+    "A indústria automotiva fatura mais de R$ 400 bilhões por ano. Você só precisa de uma fatia minúscula disso para mudar sua realidade.";
+
+  var QUESTIONS = [
+    {
+      question: "Você já fez algum tipo de polimento ou estética automotiva?",
+      options: [
+        { label: "Nunca fiz nada",
+          reason: "Perfeito. O método foi feito exatamente para quem está começando do zero. Em menos de 15 dias você já consegue fazer o primeiro serviço e cobrar." },
+        { label: "Já tentei algumas vezes",
+          reason: "Ótimo. Você já tem uma base. Agora é só aplicar o passo a passo certo para transformar isso em dinheiro de verdade." },
+        { label: "Já trabalho com isso",
+          reason: "Excelente. Você já está no meio. O que falta é o método rápido e a forma certa de cobrar para aumentar seu faturamento sem trabalhar mais." }
+      ]
+    },
+    {
+      question: "Qual dessas situações mais te incomoda hoje?",
+      options: [
+        { label: "Não sobra dinheiro no final do mês",
+          reason: "Você não está sozinho. A maioria das pessoas que entram no método estava exatamente nessa situação. A boa notícia é que com poucos serviços por semana já dá para mudar esse final de mês." },
+        { label: "Trabalho muito e ganho pouco",
+          reason: "Isso é o que mais revolta. Trabalhar 10, 12 horas e ver o dinheiro sumir. O polimento de faróis inverte essa conta: pouco tempo, dinheiro no bolso na hora." },
+        { label: "Não consigo viajar / sair como gostaria",
+          reason: "Entendo perfeitamente. A sensação de não poder dar um passeio ou uma viagem simples dói. Com uma renda extra de R$ 1.500 a R$ 3.000 por mês isso muda rápido." },
+        { label: "Quero uma renda extra rápida e simples",
+          reason: "Perfeito. É exatamente para isso que o método foi criado. Serviço rápido, resultado visível e dinheiro na hora." }
+      ]
+    },
+    {
+      question: "Quanto você gostaria de conseguir nos próximos 30 dias com polimento de faróis?",
+      options: [
+        { label: "R$ 1.000 a R$ 2.000",
+          reason: "Meta realista e totalmente alcançável. Com 3 a 4 serviços por semana você já chega nisso tranquilamente." },
+        { label: "R$ 2.000 a R$ 4.000",
+          reason: "Boa meta. Com 5 a 7 serviços por semana (dependendo do valor que você cobrar) você atinge esse número." },
+        { label: "Mais de R$ 4.000",
+          reason: "Meta ambiciosa e possível. Quem dedica mais horas e cobra bem consegue passar dos R$ 4.000 com relativa facilidade depois de pegar o ritmo." }
+      ]
+    },
+    {
+      question: "Quantas horas por semana você consegue dedicar?",
+      isHours: true,
+      options: HOURS_DATA.map(function (h) { return { label: h.label }; })
+    },
+    {
+      question: "O que mais te impede de começar ainda esta semana?",
+      options: [
+        { label: "Não sei se consigo aprender rápido",
+          reason: "O método é passo a passo visual e foi feito para iniciantes. Se você sabe lixar uma parede ou lavar um carro, você consegue polir um farol com o método." },
+        { label: "Tenho medo de não ter clientes",
+          reason: "Olha o estacionamento de qualquer mercado: 3 em cada 10 carros estão com faróis opacos. Eu te ensino exatamente como abordar e fechar os primeiros clientes." },
+        { label: "Não tenho o equipamento",
+          reason: "Você não precisa de máquinas caras para começar. Eu te mostro a lista completa do que realmente precisa (e o que não precisa gastar)." },
+        { label: "Só estou pesquisando por enquanto",
+          reason: "Justamente por isso o quiz existe. Para você ver se faz sentido ou não. No final você decide com clareza." }
+      ]
+    }
+  ];
+
+  var TOTAL_STEPS = QUESTIONS.length + 2; // intro + questions + result
+  var state = { step: 0, hoursChoice: 0 };
+
+  function gauge(activeSteps) {
+    var html = '<div class="gauge">';
+    for (var i = 0; i < TOTAL_STEPS; i++) {
+      html += '<span class="' + (i < activeSteps ? "filled" : "") + '"></span>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function brandRow(stepNum) {
+    return (
+      '<div class="brand-row"><span class="dot"></span>Polimento Rápido · 14 Dias</div>' +
+      gauge(stepNum) +
+      '<div class="step-label">Passo ' + stepNum + " de " + TOTAL_STEPS + "</div>"
+    );
+  }
+
+  function fmtMoney(v) {
+    var s = Math.round(v).toString();
+    return "R$ " + s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function renderIntro() {
+    root.innerHTML =
+      '<div class="screen">' +
+      brandRow(1) +
+      '<h1 class="headline">Descubra em <em>40 segundos</em> quanto você pode ganhar polindo faróis</h1>' +
+      '<p class="subtitle">Responda 5 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
+      '<div class="lens-compare" aria-hidden="true">' +
+      '<div class="lens lens-before"><span class="tag">Antes</span></div>' +
+      '<div class="lens lens-after"><span class="tag">Depois</span></div>' +
+      "</div>" +
+      '<button class="btn btn-primary" id="start-btn">Quero descobrir meu potencial</button>' +
+      "</div>";
+    document.getElementById("start-btn").addEventListener("click", function () {
+      state.step = 1;
+      render();
+    });
+  }
+
+  function renderQuestion(qIndex) {
+    var q = QUESTIONS[qIndex];
+    var stepNum = qIndex + 2;
+    var html =
+      '<div class="screen">' +
+      brandRow(stepNum) +
+      '<h2 class="question">' + q.question + "</h2>" +
+      '<div class="options" id="options"></div>' +
+      '<div id="reason-slot"></div>' +
+      '<button class="btn btn-primary" id="continue-btn" style="display:none">Continuar →</button>' +
+      "</div>";
+    root.innerHTML = html;
+
+    var optionsEl = document.getElementById("options");
+    var reasonSlot = document.getElementById("reason-slot");
+    var continueBtn = document.getElementById("continue-btn");
+
+    q.options.forEach(function (opt, i) {
+      var btn = document.createElement("button");
+      btn.className = "option";
+      btn.type = "button";
+      btn.innerHTML = "<span>" + opt.label + "</span>";
+      btn.addEventListener("click", function () {
+        if (q.isHours) state.hoursChoice = i;
+        Array.prototype.forEach.call(optionsEl.children, function (el, idx) {
+          el.classList.toggle("selected", idx === i);
+          el.disabled = true;
+        });
+
+        if (q.isHours) {
+          var h = HOURS_DATA[i];
+          reasonSlot.innerHTML =
+            '<div class="calc-badge">' + h.services + ' serviços × R$ 450 = <b>' + fmtMoney(h.weekly) + '/semana</b></div>' +
+            '<div class="reason" style="margin-top:10px"><span class="mark">✓</span><span>' + h.feedback + "</span></div>" +
+            '<p class="reason-standard" style="margin-top:8px">' + HOURS_REASON_STANDARD + "</p>";
+        } else {
+          reasonSlot.innerHTML =
+            '<div class="reason"><span class="mark">✓</span><span>' + opt.reason + "</span></div>";
+        }
+        continueBtn.style.display = "flex";
+      });
+      optionsEl.appendChild(btn);
+    });
+
+    continueBtn.addEventListener("click", function () {
+      state.step = state.step + 1;
+      render();
+    });
+  }
+
+  function renderResult() {
+    var h = HOURS_DATA[state.hoursChoice];
+    var stepNum = TOTAL_STEPS;
+    var html =
+      '<div class="screen">' +
+      brandRow(stepNum) +
+      '<h1 class="headline">Seu potencial estimado: <em id="amount-el">R$ 0</em> por semana</h1>' +
+      '<ul class="summary-lines">' +
+      '<li>Você tem <b>' + h.label.toLowerCase() + "</b> disponíveis por semana.</li>" +
+      '<li>Isso equivale a cerca de <b>' + h.services + " serviços</b>.</li>" +
+      '<li>Potencial estimado: <b>' + fmtMoney(h.weekly) + "/semana</b>.</li>" +
+      "</ul>" +
+      '<div class="lens-compare" aria-hidden="true">' +
+      '<div class="lens lens-before"><span class="tag">Antes</span></div>' +
+      '<div class="lens lens-after"><span class="tag">Depois</span></div>' +
+      "</div>" +
+      '<div class="proof-line">' +
+      '<span>A indústria automotiva fatura mais de <b>R$ 400 bilhões</b> por ano.</span>' +
+      '<span>Quem já está fazendo polimento de faróis do jeito certo está tirando de <b>R$ 3.000 a R$ 7.000+</b> por mês.</span>' +
+      '<span>Você acabou de ver que com poucas horas por semana já é possível mudar seu final de mês.</span>' +
+      "</div>" +
+      '<h2 class="offer-headline">Acesse agora o método completo por apenas R$ 37,90</h2>' +
+      '<ul class="includes">' +
+      "<li>Método passo a passo para fazer o primeiro serviço em menos de 15 dias</li>" +
+      "<li>Acesso via aplicativo + WhatsApp</li>" +
+      "<li>Comunidade de suporte</li>" +
+      "<li>Garantia de 30 dias</li>" +
+      "</ul>" +
+      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price">R$ 37,90</div></div>' +
+      '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 37,90</a>' +
+      '<p class="urgency">⚠ Vagas limitadas na comunidade este mês</p>' +
+      "</div>";
+    root.innerHTML = html;
+
+    animateAmount(h.weekly);
+  }
+
+  function animateAmount(target) {
+    var el = document.getElementById("amount-el");
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      el.textContent = fmtMoney(target);
+      return;
+    }
+
+    var start = null;
+    var duration = 900;
+    function step(ts) {
+      if (!start) start = ts;
+      var progress = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = fmtMoney(target * eased);
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function render() {
+    if (state.step === 0) return renderIntro();
+    if (state.step <= QUESTIONS.length) return renderQuestion(state.step - 1);
+    return renderResult();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
