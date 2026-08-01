@@ -481,13 +481,13 @@
     gap: 8px;
     padding: 13px 14px;
     border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--danger) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
-    color: var(--danger);
+    background: #FFD600;
+    color: #ffffff;
     font-size: 12.5px;
     font-weight: 800;
     line-height: 1.45;
     text-align: center;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
   }
 
   .screen { display: flex; flex-direction: column; gap: 18px; }
@@ -682,9 +682,11 @@
   function renderResult() {
     var h = HOURS_DATA[state.hoursChoice];
     var stepNum = TOTAL_STEPS;
+    var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA SÁBADO, ' + nextSaturdayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
     var html =
       '<div class="screen">' +
       brandRow(stepNum) +
+      scarcityBanner +
       '<h1 class="headline">Seu potencial estimado: <em id="amount-el">R$ 0</em> por semana</h1>' +
       '<ul class="summary-lines">' +
       '<li>Você tem <b>' + h.label.toLowerCase() + "</b> disponíveis por semana.</li>" +
@@ -708,7 +710,7 @@
       "<li>Garantia de 30 dias</li>" +
       "</ul>" +
       '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price">R$ 37,90</div></div>' +
-      '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA SÁBADO, ' + nextSaturdayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>' +
+      scarcityBanner +
       '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 37,90</a>' +
       "</div>";
     root.innerHTML = html;
