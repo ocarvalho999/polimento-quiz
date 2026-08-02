@@ -5,6 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quiz — Polimento Rápido em 14 Dias</title>
 <meta name="description" content="Descubra em 40 segundos quanto você pode ganhar polindo faróis.">
+
+<script>
+  // Captura do fbclid — precisa rodar ANTES de qualquer evento do pixel disparar.
+  // Não existe Landing Page separada: a primeira tela deste quiz é o próprio
+  // ponto de entrada do tráfego pago (o anúncio leva direto pra cá), então é
+  // aqui que o fbclid aparece na URL. Persistido em localStorage (não só
+  // cookie) para sobreviver entre as telas do quiz, já que nas telas
+  // seguintes a URL não carrega mais o parâmetro.
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var fbclid = params.get("fbclid");
+    if (fbclid) {
+      // Só grava quando um fbclid novo chega na URL. Se o valor já salvo
+      // existir e a tela atual não tiver fbclid na URL (normal, pois só a
+      // entrada do funil recebe o parâmetro), o valor salvo NÃO é apagado.
+      localStorage.setItem(
+        "_fbclid_captured",
+        JSON.stringify({ fbclid: fbclid, capturedAt: new Date().toISOString() })
+      );
+    }
+  })();
+</script>
+
+<!-- Meta Pixel Code -->
+<script>
+  (function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!f._fbq) f._fbq = n;
+    n.push = n;
+    n.loaded = !0;
+    n.version = "2.0";
+    n.queue = [];
+    t = b.createElement(e);
+    t.async = !0;
+    t.src = v;
+    s = b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t, s);
+  })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+
+  // Advanced Matching Automático: já é o padrão do pixel quando a opção
+  // "Automatic" está ativa no Gerenciador de Eventos. O comando abaixo só
+  // garante isso de forma explícita direto no código.
+  fbq("set", "autoConfig", true, "1393400136040676");
+  fbq("init", "1393400136040676");
+
+  // PageView automático do carregamento inicial — cobre a Etapa 1 (primeira
+  // tela do quiz), o ponto de entrada do tráfego pago vindo do anúncio.
+  fbq("track", "PageView");
+</script>
+<noscript
+  ><img
+    height="1"
+    width="1"
+    style="display: none"
+    src="https://www.facebook.com/tr?id=1393400136040676&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 <style>
   :root {
     --bg: #131110;
@@ -616,6 +677,21 @@
     return n + (n === 1 ? " serviço" : " serviços");
   }
 
+  // Gera um event_id (UUID v4) por disparo de evento do pixel. Usado no
+  // eventID do fbq para permitir deduplicação caso um servidor-side (CAPI)
+  // seja adicionado no futuro sem precisar refatorar os pontos de disparo.
+  function generateEventId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    // Fallback para navegadores sem crypto.randomUUID (ex: Safari < 15.4)
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
   function nextSaturdayLabel() {
     var d = new Date();
     var diff = (6 - d.getDay() + 7) % 7; // 0 if today is already Saturday
@@ -673,6 +749,17 @@
       btn.innerHTML = "<span>" + opt.label + "</span>";
       btn.addEventListener("click", function () {
         if (q.isHours) state.hoursChoice = i;
+
+        // QuizStart: dispara assim que o usuário responde a 1ª pergunta do
+        // quiz (qIndex 0) — não no simples carregamento da tela. Guardado
+        // por sessionStorage pra disparar só 1x por sessão, mesmo se o
+        // usuário trocar a resposta dessa 1ª pergunta várias vezes (a tela
+        // permite corrigir a escolha) ou a tela for re-renderizada.
+        if (qIndex === 0 && !sessionStorage.getItem("_meta_quizstart_fired")) {
+          sessionStorage.setItem("_meta_quizstart_fired", "1");
+          fbq("trackCustom", "QuizStart");
+        }
+
         optionsEl.classList.add("has-selection");
         Array.prototype.forEach.call(optionsEl.children, function (el, idx) {
           el.classList.toggle("selected", idx === i);
@@ -694,12 +781,43 @@
     });
 
     continueBtn.addEventListener("click", function () {
+      // QuizProgress: checkpoint único em ~60% do quiz (ao concluir a
+      // 3ª de 5 perguntas, qIndex 2 = "meta"). Não dispara a cada
+      // pergunta — só neste ponto — e só 1x por sessão, mesmo que o
+      // usuário volte e refaça perguntas anteriores.
+      if (qIndex === 2 && !sessionStorage.getItem("_meta_quizprogress_fired")) {
+        sessionStorage.setItem("_meta_quizprogress_fired", "1");
+        fbq("trackCustom", "QuizProgress", {
+          quiz_progress_percent: Math.round(((qIndex + 1) / QUESTIONS.length) * 100),
+          quiz_name: "polimento_rapido_14_dias"
+        });
+      }
       state.step = state.step + 1;
       render();
     });
   }
 
   function renderResult() {
+    // PageView manual desta tela: no fluxo real deste quiz, "Resultado do
+    // Quiz" e "página final antes do checkout" são a MESMA tela (não há
+    // Landing Page nem página de resultado separadas neste código) — então
+    // disparamos um único PageView aqui, cobrindo as duas ao mesmo tempo,
+    // em vez de duplicar o evento para a mesma visualização de página.
+    fbq("track", "PageView");
+
+    // Lead: dispara ao entrar nesta tela (última etapa antes do checkout),
+    // sinal de alta intenção. Guardado por sessionStorage pra disparar só
+    // 1x por sessão, mesmo que renderResult() seja chamada de novo.
+    if (!sessionStorage.getItem("_meta_lead_fired")) {
+      var leadEventId = generateEventId();
+      sessionStorage.setItem("_meta_lead_fired", "1");
+      sessionStorage.setItem("_meta_event_id_lead", leadEventId);
+      // Não incluímos value/currency aqui: o quiz não atribui um valor
+      // monetário ao lead. Se vocês definirem um valor estimado de lead no
+      // futuro, adicionar "value" e "currency: 'BRL'" aqui é o suficiente.
+      fbq("track", "Lead", { content_name: "Polimento Rápido em 14 Dias" }, { eventID: leadEventId });
+    }
+
     var h = HOURS_DATA[state.hoursChoice];
     var stepNum = TOTAL_STEPS;
     var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA SÁBADO, ' + nextSaturdayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
@@ -736,6 +854,25 @@
     root.innerHTML = html;
 
     animateAmount(h.weekly);
+
+    // InitiateCheckout: dispara no clique do botão que leva pro checkout
+    // externo (Hotmart/Kiwify/etc). O link abre em nova aba
+    // (target="_blank"), então a página atual nunca é descarregada — não é
+    // preciso delay artificial antes da navegação, o pixel tem tempo de
+    // sobra pra completar o envio. Sem guard de "1x por sessão" de
+    // propósito: cada clique é uma tentativa real de ir pro checkout, e
+    // InitiateCheckout pode (e deve) disparar de novo se o usuário clicar
+    // mais de uma vez.
+    document.getElementById("cta-btn").addEventListener("click", function () {
+      var checkoutEventId = generateEventId();
+      sessionStorage.setItem("_meta_event_id_checkout", checkoutEventId);
+      fbq(
+        "track",
+        "InitiateCheckout",
+        { content_name: "Polimento Rápido em 14 Dias", value: 37.9, currency: "BRL" },
+        { eventID: checkoutEventId }
+      );
+    });
   }
 
   function animateAmount(target) {
