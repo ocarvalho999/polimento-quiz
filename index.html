@@ -371,6 +371,15 @@
     transform: rotate(-20deg);
   }
 
+  .step-photo {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    display: block;
+  }
+
   .result-figure {
     text-align: center;
     padding: 18px 12px 14px;
@@ -617,10 +626,7 @@
       brandRow(1) +
       '<h1 class="headline">Descubra em <em>40 segundos</em> quanto você pode ganhar polindo faróis</h1>' +
       '<p class="subtitle">Responda 5 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
-      '<div class="lens-compare" aria-hidden="true">' +
-      '<div class="lens lens-before"><span class="tag">Antes</span></div>' +
-      '<div class="lens lens-after"><span class="tag">Depois</span></div>' +
-      "</div>" +
+      '<img class="step-photo" src="assets/step1.jpg" alt="Farol antes e depois do polimento, ao lado de relógio e dinheiro">' +
       '<button class="btn btn-primary" id="start-btn">Quero descobrir meu potencial</button>' +
       "</div>";
     document.getElementById("start-btn").addEventListener("click", function () {
@@ -629,6 +635,14 @@
     });
   }
 
+  var QUESTION_PHOTO_ALT = [
+    "Homem segurando boina de polimento observando farol embaçado",
+    "Homem sorrindo segurando dinheiro ao lado de farol polido",
+    "Homem pensativo olhando tablet com gráfico de meta financeira",
+    "Homem usando politriz para polir farol, com relógio na parede",
+    "Homem sorrindo segurando farol polido com vista para praia"
+  ];
+
   function renderQuestion(qIndex) {
     var q = QUESTIONS[qIndex];
     var stepNum = qIndex + 2;
@@ -636,6 +650,7 @@
       '<div class="screen">' +
       brandRow(stepNum) +
       '<h2 class="question">' + q.question + "</h2>" +
+      '<img class="step-photo" src="assets/step' + stepNum + '.jpg" alt="' + QUESTION_PHOTO_ALT[qIndex] + '">' +
       '<div class="options" id="options"></div>' +
       '<div id="reason-slot"></div>' +
       '<button class="btn btn-primary" id="continue-btn" style="display:none">Continuar →</button>' +
