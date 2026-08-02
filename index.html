@@ -224,8 +224,7 @@
     border-color: var(--accent);
     background: var(--accent-soft);
   }
-  .option[disabled] { cursor: default; }
-  .option:not(.selected)[disabled] { opacity: 0.45; }
+  .options.has-selection .option:not(.selected) { opacity: 0.55; }
 
   .reason {
     display: flex;
@@ -674,9 +673,9 @@
       btn.innerHTML = "<span>" + opt.label + "</span>";
       btn.addEventListener("click", function () {
         if (q.isHours) state.hoursChoice = i;
+        optionsEl.classList.add("has-selection");
         Array.prototype.forEach.call(optionsEl.children, function (el, idx) {
           el.classList.toggle("selected", idx === i);
-          el.disabled = true;
         });
 
         if (q.isHours) {
