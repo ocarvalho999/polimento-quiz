@@ -519,6 +519,8 @@
   var CHECKOUT_URL = "https://lastlink.com/p/C77B568BC/checkout-payment/";
 
   var HOURS_DATA = [
+    { label: "1 a 4 horas", services: 1, weekly: 450,
+      feedback: "Mesmo com 1 a 4 horas por semana você já consegue fazer seu primeiro serviço e ver o dinheiro entrando. É o ponto de partida perfeito pra quem está testando o método." },
     { label: "Até 8 horas", services: 3, weekly: 1350,
       feedback: "Com apenas 8 horas por semana você já tem potencial de R$ 1.350. Isso é mais do que muita gente ganha trabalhando o mês inteiro." },
     { label: "12 horas", services: 5, weekly: 2250,
@@ -611,6 +613,10 @@
     return "R$ " + s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
+  function fmtServicos(n) {
+    return n + (n === 1 ? " serviço" : " serviços");
+  }
+
   function nextSaturdayLabel() {
     var d = new Date();
     var diff = (6 - d.getDay() + 7) % 7; // 0 if today is already Saturday
@@ -676,7 +682,7 @@
         if (q.isHours) {
           var h = HOURS_DATA[i];
           reasonSlot.innerHTML =
-            '<div class="calc-badge">' + h.services + ' serviços × R$ 450 = <b>' + fmtMoney(h.weekly) + '/semana</b></div>' +
+            '<div class="calc-badge">' + fmtServicos(h.services) + ' × R$ 450 = <b>' + fmtMoney(h.weekly) + '/semana</b></div>' +
             '<div class="reason" style="margin-top:10px"><span class="mark">✓</span><span>' + h.feedback + "</span></div>" +
             '<p class="reason-standard" style="margin-top:8px">' + HOURS_REASON_STANDARD + "</p>";
         } else {
@@ -705,7 +711,7 @@
       '<h1 class="headline">Seu potencial estimado: <em id="amount-el">R$ 0</em> por semana</h1>' +
       '<ul class="summary-lines">' +
       '<li>Você tem <b>' + h.label.toLowerCase() + "</b> disponíveis por semana.</li>" +
-      '<li>Isso equivale a cerca de <b>' + h.services + " serviços</b>.</li>" +
+      '<li>Isso equivale a cerca de <b>' + fmtServicos(h.services) + "</b>.</li>" +
       '<li>Potencial estimado: <b>' + fmtMoney(h.weekly) + "/semana</b>.</li>" +
       "</ul>" +
       '<div class="lens-compare" aria-hidden="true">' +
