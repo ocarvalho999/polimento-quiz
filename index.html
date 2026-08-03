@@ -692,10 +692,11 @@
     });
   }
 
-  function nextSaturdayLabel() {
+  function todayLabel() {
+    // Sempre retorna a data de hoje (no fuso do navegador de quem abriu a
+    // página) — o banner de escassez usa essa data "rolando" todo dia,
+    // independente do dia da semana real.
     var d = new Date();
-    var diff = (6 - d.getDay() + 7) % 7; // 0 if today is already Saturday
-    d.setDate(d.getDate() + diff);
     var dd = String(d.getDate()).padStart(2, "0");
     var mm = String(d.getMonth() + 1).padStart(2, "0");
     return dd + "/" + mm + "/" + d.getFullYear();
@@ -820,7 +821,7 @@
 
     var h = HOURS_DATA[state.hoursChoice];
     var stepNum = TOTAL_STEPS;
-    var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA SÁBADO, ' + nextSaturdayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
+    var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA SÁBADO, ' + todayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
     var html =
       '<div class="screen">' +
       brandRow(stepNum) +
