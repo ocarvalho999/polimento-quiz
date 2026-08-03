@@ -692,14 +692,17 @@
     });
   }
 
+  var WEEKDAY_NAMES = ["DOMINGO", "SEGUNDA-FEIRA", "TERÇA-FEIRA", "QUARTA-FEIRA", "QUINTA-FEIRA", "SEXTA-FEIRA", "SÁBADO"];
+
   function todayLabel() {
-    // Sempre retorna a data de hoje (no fuso do navegador de quem abriu a
-    // página) — o banner de escassez usa essa data "rolando" todo dia,
-    // independente do dia da semana real.
+    // Sempre retorna o dia da semana + a data de hoje (no fuso do
+    // navegador de quem abriu a página) — o banner de escassez "rola"
+    // todo dia, mostrando o dia da semana real de quem está vendo o quiz
+    // (não fica fixo em "sábado").
     var d = new Date();
     var dd = String(d.getDate()).padStart(2, "0");
     var mm = String(d.getMonth() + 1).padStart(2, "0");
-    return dd + "/" + mm + "/" + d.getFullYear();
+    return WEEKDAY_NAMES[d.getDay()] + ", " + dd + "/" + mm + "/" + d.getFullYear();
   }
 
   function renderIntro() {
@@ -821,7 +824,7 @@
 
     var h = HOURS_DATA[state.hoursChoice];
     var stepNum = TOTAL_STEPS;
-    var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA SÁBADO, ' + todayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
+    var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA ' + todayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
     var html =
       '<div class="screen">' +
       brandRow(stepNum) +
