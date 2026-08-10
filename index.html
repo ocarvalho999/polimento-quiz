@@ -444,6 +444,25 @@
     display: block;
   }
 
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: rise 0.35s ease both;
+  }
+  .testimonial p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .testimonial img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    display: block;
+  }
+
   .result-figure {
     text-align: center;
     padding: 18px 12px 14px;
@@ -783,6 +802,19 @@
           reasonSlot.innerHTML =
             '<div class="reason"><span class="mark">✓</span><span>' + opt.reason + "</span></div>";
         }
+
+        // Prova social do Marco: acrescentada só na Tela 6 (objeção, qIndex 4),
+        // depois do feedback da alternativa escolhida e antes do botão de
+        // continuar — não altera nada do conteúdo/lógica já existente da tela.
+        if (qIndex === 4) {
+          reasonSlot.innerHTML +=
+            '<div class="testimonial" style="margin-top:12px">' +
+            "<p>E se você está pensando “será que eu consigo fazer isso?”… olha o que aconteceu com um dos nossos alunos 👇</p>" +
+            '<img src="assets/testimonial-marco.jpg" alt="Print do WhatsApp do aluno Marco mostrando o farol antes e depois do polimento e a mensagem de que recebeu o pix do primeiro serviço">' +
+            "<p>Primeiro serviço entregue. Primeiro Pix recebido. E um resultado que o próprio cliente conseguiu mostrar no antes e depois.</p>" +
+            "</div>";
+        }
+
         continueBtn.style.display = "flex";
       });
       optionsEl.appendChild(btn);
@@ -847,6 +879,15 @@
       '<span>A indústria automotiva fatura mais de <b>R$ 400 bilhões</b> por ano.</span>' +
       '<span>Quem já está fazendo polimento de faróis do jeito certo está tirando de <b>R$ 3.000 a R$ 7.000+</b> por mês.</span>' +
       '<span>Você acabou de ver que com poucas horas por semana já é possível mudar seu final de mês.</span>' +
+      "</div>" +
+      // Prova social do Lucas: acrescentada logo depois do bloco de proof
+      // que já existia, sem alterar nenhuma das linhas acima. Continua
+      // normalmente pra oferta depois do depoimento.
+      '<div class="testimonial">' +
+      "<p>E não estamos falando só de números na tela…</p>" +
+      '<img src="assets/testimonial-lucas.jpg" alt="Print do WhatsApp do aluno Lucas contando que os trabalhos estão a milhão e mostrando o comprovante Pix da compra de uma moto">' +
+      "<p>Com menos de 2 meses, Lucas conta que os trabalhos estão a milhão — e comemora uma conquista que acabou de realizar: uma moto de R$ 10.300 paga à vista no Pix.</p>" +
+      "<p>É esse tipo de conquista que uma renda extra pode começar a proporcionar.</p>" +
       "</div>" +
       '<h2 class="offer-headline">Acesse agora o método completo por apenas R$ 37,90</h2>' +
       '<ul class="includes">' +
