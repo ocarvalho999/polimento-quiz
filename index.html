@@ -697,6 +697,16 @@
       options: HOURS_DATA.map(function (h) { return { label: h.label }; })
     },
     {
+      // Sem foto dedicada, mesmo padrão da pergunta de Implicação.
+      question: "Você possui garagem em casa?",
+      options: [
+        { label: "Sim",
+          reason: "Perfeito, você terá espaço para executar o serviço com tranquilidade e sem interrupções externas." },
+        { label: "Não",
+          reason: "Sem problema, esse tipo de profissão permite fazer o serviço de qualquer lugar — você só precisa se deslocar até o cliente e executar, independente do local." }
+      ]
+    },
+    {
       question: "O que mais te impede de começar ainda esta semana?",
       photo: "step6.jpg",
       photoAlt: "Homem sorrindo segurando farol polido com vista para praia",
@@ -776,7 +786,7 @@
       brandRow(1) +
       '<p class="invite-tag">🎯 Você foi convidado(a) a fazer esse teste rápido e exclusivo</p>' +
       '<h1 class="headline">Descubra em <em>40 segundos</em> quanto você pode ganhar polindo faróis</h1>' +
-      '<p class="subtitle">Responda 6 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
+      '<p class="subtitle">Responda 7 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
       '<img class="step-photo" src="assets/step1.jpg" alt="Farol antes e depois do polimento, ao lado de relógio e dinheiro">' +
       '<button class="btn btn-primary" id="start-btn">Quero descobrir meu potencial</button>' +
       "</div>";
@@ -862,12 +872,14 @@
 
     continueBtn.addEventListener("click", function () {
       // QuizProgress: checkpoint único em ~50-60% do quiz (ao concluir a
-      // 3ª de 6 perguntas, qIndex 2 = "implicação"). Não dispara a cada
+      // 4ª de 7 perguntas, qIndex 3 = "meta"). Não dispara a cada
       // pergunta — só neste ponto — e só 1x por sessão, mesmo que o
       // usuário volte e refaça perguntas anteriores. O percentual é
-      // calculado dinamicamente com base em QUESTIONS.length, então
-      // continua correto mesmo que o número de perguntas mude.
-      if (qIndex === 2 && !sessionStorage.getItem("_meta_quizprogress_fired")) {
+      // calculado dinamicamente com base em QUESTIONS.length, mas o
+      // índice do checkpoint (qIndex 3) precisa ser revisado manualmente
+      // se o número de perguntas mudar de novo, pra continuar caindo
+      // dentro da faixa de 50-60%.
+      if (qIndex === 3 && !sessionStorage.getItem("_meta_quizprogress_fired")) {
         sessionStorage.setItem("_meta_quizprogress_fired", "1");
         fbq("trackCustom", "QuizProgress", {
           quiz_progress_percent: Math.round(((qIndex + 1) / QUESTIONS.length) * 100),
