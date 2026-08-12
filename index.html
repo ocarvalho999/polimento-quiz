@@ -245,6 +245,13 @@
     max-width: 42ch;
   }
 
+  .invite-tag {
+    margin: -8px 0 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
   .question {
     font-weight: 800;
     font-size: 19px;
@@ -504,6 +511,15 @@
   }
   .summary-lines b { color: var(--text); font-variant-numeric: tabular-nums; }
 
+  .future-pacing {
+    margin: 0;
+    text-align: center;
+    font-size: 13.5px;
+    font-style: italic;
+    color: var(--accent);
+    line-height: 1.5;
+  }
+
   .proof-line {
     display: flex;
     flex-direction: column;
@@ -618,6 +634,8 @@
   var QUESTIONS = [
     {
       question: "Você já fez algum tipo de polimento ou estética automotiva?",
+      photo: "step2.jpg",
+      photoAlt: "Homem segurando boina de polimento observando farol embaçado",
       options: [
         { label: "Nunca fiz nada",
           reason: "Perfeito. O método foi feito exatamente para quem está começando do zero. Em menos de 15 dias você já consegue fazer o primeiro serviço e cobrar." },
@@ -629,6 +647,8 @@
     },
     {
       question: "Qual dessas situações mais te incomoda hoje?",
+      photo: "step3.jpg",
+      photoAlt: "Homem sorrindo segurando dinheiro ao lado de farol polido",
       options: [
         { label: "Não sobra dinheiro no final do mês",
           reason: "Você não está sozinho. A maioria das pessoas que entram no método estava exatamente nessa situação. A boa notícia é que com poucos serviços por semana já dá para mudar esse final de mês." },
@@ -641,7 +661,25 @@
       ]
     },
     {
+      // Pergunta de Implicação (SPIN): amplia a dor mostrando a consequência
+      // de não resolver, em vez de só identificar o problema. Não tem foto
+      // dedicada (não fazia parte do lote original de fotos por pergunta).
+      question: "Se você continuar sem essa renda extra, o que mais isso vai atrasar na sua vida?",
+      options: [
+        { label: "Meus planos de viajar ou sair mais com a família",
+          reason: "Faz sentido. Enquanto o dinheiro não aparece, esses planos ficam sempre pra depois — e o tempo não para." },
+        { label: "Minha tranquilidade financeira no fim do mês",
+          reason: "Entendido. Viver no aperto todo mês pesa mais do que parece, e resolver isso rápido faz toda diferença." },
+        { label: "Meu sonho de ter meu próprio negócio",
+          reason: "Perfeito. Esse pode ser exatamente o primeiro passo pra construir algo seu, sem precisar de um grande investimento." },
+        { label: "Nada específico, só quero mais dinheiro no bolso",
+          reason: "Tudo bem, mais dinheiro no bolso já muda o jogo — e é exatamente isso que esse método entrega." }
+      ]
+    },
+    {
       question: "Quanto você gostaria de conseguir nos próximos 30 dias com polimento de faróis?",
+      photo: "step4.jpg",
+      photoAlt: "Homem pensativo olhando tablet com gráfico de meta financeira",
       options: [
         { label: "R$ 1.000 a R$ 2.000",
           reason: "Meta realista e totalmente alcançável. Com 3 a 4 serviços por semana você já chega nisso tranquilamente." },
@@ -653,11 +691,15 @@
     },
     {
       question: "Quantas horas por semana você consegue dedicar?",
+      photo: "step5.jpg",
+      photoAlt: "Homem usando politriz para polir farol, com relógio na parede",
       isHours: true,
       options: HOURS_DATA.map(function (h) { return { label: h.label }; })
     },
     {
       question: "O que mais te impede de começar ainda esta semana?",
+      photo: "step6.jpg",
+      photoAlt: "Homem sorrindo segurando farol polido com vista para praia",
       options: [
         { label: "Não sei se consigo aprender rápido",
           reason: "O método é passo a passo visual e foi feito para iniciantes. Se você sabe lixar uma parede ou lavar um carro, você consegue polir um farol com o método." },
@@ -732,8 +774,9 @@
     root.innerHTML =
       '<div class="screen">' +
       brandRow(1) +
+      '<p class="invite-tag">🎯 Você foi convidado(a) a fazer esse teste rápido e exclusivo</p>' +
       '<h1 class="headline">Descubra em <em>40 segundos</em> quanto você pode ganhar polindo faróis</h1>' +
-      '<p class="subtitle">Responda 5 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
+      '<p class="subtitle">Responda 6 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
       '<img class="step-photo" src="assets/step1.jpg" alt="Farol antes e depois do polimento, ao lado de relógio e dinheiro">' +
       '<button class="btn btn-primary" id="start-btn">Quero descobrir meu potencial</button>' +
       "</div>";
@@ -743,22 +786,17 @@
     });
   }
 
-  var QUESTION_PHOTO_ALT = [
-    "Homem segurando boina de polimento observando farol embaçado",
-    "Homem sorrindo segurando dinheiro ao lado de farol polido",
-    "Homem pensativo olhando tablet com gráfico de meta financeira",
-    "Homem usando politriz para polir farol, com relógio na parede",
-    "Homem sorrindo segurando farol polido com vista para praia"
-  ];
-
   function renderQuestion(qIndex) {
     var q = QUESTIONS[qIndex];
     var stepNum = qIndex + 2;
+    var photoHtml = q.photo
+      ? '<img class="step-photo" src="assets/' + q.photo + '" alt="' + q.photoAlt + '">'
+      : "";
     var html =
       '<div class="screen">' +
       brandRow(stepNum) +
       '<h2 class="question">' + q.question + "</h2>" +
-      '<img class="step-photo" src="assets/step' + stepNum + '.jpg" alt="' + QUESTION_PHOTO_ALT[qIndex] + '">' +
+      photoHtml +
       '<div class="options" id="options"></div>' +
       '<div id="reason-slot"></div>' +
       '<button class="btn btn-primary" id="continue-btn" style="display:none">Continuar →</button>' +
@@ -803,10 +841,12 @@
             '<div class="reason"><span class="mark">✓</span><span>' + opt.reason + "</span></div>";
         }
 
-        // Prova social do Marco: acrescentada só na Tela 6 (objeção, qIndex 4),
+        // Prova social do Marco: acrescentada só na última pergunta (objeção),
         // depois do feedback da alternativa escolhida e antes do botão de
         // continuar — não altera nada do conteúdo/lógica já existente da tela.
-        if (qIndex === 4) {
+        // Usa QUESTIONS.length - 1 (em vez de um índice fixo) pra continuar
+        // apontando pra "objeção" mesmo que a ordem das perguntas mude.
+        if (qIndex === QUESTIONS.length - 1) {
           reasonSlot.innerHTML +=
             '<div class="testimonial" style="margin-top:12px">' +
             "<p>E se você está pensando “será que eu consigo fazer isso?”… olha o que aconteceu com um dos nossos alunos 👇</p>" +
@@ -821,10 +861,12 @@
     });
 
     continueBtn.addEventListener("click", function () {
-      // QuizProgress: checkpoint único em ~60% do quiz (ao concluir a
-      // 3ª de 5 perguntas, qIndex 2 = "meta"). Não dispara a cada
+      // QuizProgress: checkpoint único em ~50-60% do quiz (ao concluir a
+      // 3ª de 6 perguntas, qIndex 2 = "implicação"). Não dispara a cada
       // pergunta — só neste ponto — e só 1x por sessão, mesmo que o
-      // usuário volte e refaça perguntas anteriores.
+      // usuário volte e refaça perguntas anteriores. O percentual é
+      // calculado dinamicamente com base em QUESTIONS.length, então
+      // continua correto mesmo que o número de perguntas mude.
       if (qIndex === 2 && !sessionStorage.getItem("_meta_quizprogress_fired")) {
         sessionStorage.setItem("_meta_quizprogress_fired", "1");
         fbq("trackCustom", "QuizProgress", {
@@ -871,6 +913,7 @@
       '<li>Isso equivale a cerca de <b>' + fmtServicos(h.services) + "</b>.</li>" +
       '<li>Potencial estimado: <b>' + fmtMoney(h.weekly) + "/semana</b>.</li>" +
       "</ul>" +
+      '<p class="future-pacing">Imagine receber esse valor toda semana, direto no seu Pix — só com o tempo que você já tem disponível hoje.</p>' +
       '<div class="lens-compare" aria-hidden="true">' +
       '<div class="lens lens-before"><span class="tag">Antes</span></div>' +
       '<div class="lens lens-after"><span class="tag">Depois</span></div>' +
