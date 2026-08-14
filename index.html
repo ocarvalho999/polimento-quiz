@@ -581,6 +581,14 @@
     font-weight: 600;
     color: var(--text-muted);
   }
+  .offer-box .price .old-price {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: line-through;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
 
   .scarcity-banner {
     display: flex;
@@ -615,7 +623,7 @@
 <script>
 (function () {
   var root = document.getElementById("card");
-  var CHECKOUT_URL = "https://lastlink.com/p/C77B568BC/checkout-payment/";
+  var CHECKOUT_URL = "https://lastlink.com/p/C1B559FD9/checkout-payment/";
 
   var HOURS_DATA = [
     { label: "1 a 4 horas", services: 1, weekly: 450,
@@ -934,16 +942,16 @@
       "<p>Com menos de 2 meses, Lucas conta que os trabalhos estão a milhão — e comemora uma conquista que acabou de realizar: uma moto de R$ 10.300 paga à vista no Pix.</p>" +
       "<p>É esse tipo de conquista que uma renda extra pode começar a proporcionar.</p>" +
       "</div>" +
-      '<h2 class="offer-headline">Acesse agora o método completo por apenas R$ 37,90</h2>' +
+      '<h2 class="offer-headline">Acesse agora o método completo por apenas R$ 19,90</h2>' +
       '<ul class="includes">' +
       "<li>Método passo a passo para fazer o primeiro serviço em menos de 15 dias</li>" +
       "<li>Acesso via aplicativo + WhatsApp</li>" +
       "<li>Comunidade de suporte</li>" +
       "<li>Garantia de 30 dias</li>" +
       "</ul>" +
-      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price">R$ 37,90</div></div>' +
+      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 37,90</span>R$ 19,90</div></div>' +
       scarcityBanner +
-      '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 37,90</a>' +
+      '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 19,90</a>' +
       "</div>";
     root.innerHTML = html;
 
@@ -973,7 +981,7 @@
       fbq(
         "track",
         "InitiateCheckout",
-        { content_name: "Polimento Rápido em 14 Dias", value: 37.9, currency: "BRL" },
+        { content_name: "Polimento Rápido em 14 Dias", value: 19.9, currency: "BRL" },
         { eventID: checkoutEventId }
       );
     });
