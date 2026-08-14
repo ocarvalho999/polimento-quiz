@@ -899,18 +899,10 @@
     // em vez de duplicar o evento para a mesma visualização de página.
     fbq("track", "PageView");
 
-    // Lead: dispara ao entrar nesta tela (última etapa antes do checkout),
-    // sinal de alta intenção. Guardado por sessionStorage pra disparar só
-    // 1x por sessão, mesmo que renderResult() seja chamada de novo.
-    if (!sessionStorage.getItem("_meta_lead_fired")) {
-      var leadEventId = generateEventId();
-      sessionStorage.setItem("_meta_lead_fired", "1");
-      sessionStorage.setItem("_meta_event_id_lead", leadEventId);
-      // Não incluímos value/currency aqui: o quiz não atribui um valor
-      // monetário ao lead. Se vocês definirem um valor estimado de lead no
-      // futuro, adicionar "value" e "currency: 'BRL'" aqui é o suficiente.
-      fbq("track", "Lead", { content_name: "Polimento Rápido em 14 Dias" }, { eventID: leadEventId });
-    }
+    // Lead NÃO dispara mais aqui. Este quiz não tem formulário de captura
+    // de dado (email/telefone) — chegar nesta tela é só uma visualização
+    // de página, não uma ação concluída. Lead agora dispara só no clique
+    // do botão final (junto com InitiateCheckout), ver abaixo.
 
     var h = HOURS_DATA[state.hoursChoice];
     var stepNum = TOTAL_STEPS;
@@ -959,15 +951,25 @@
 
     animateAmount(h.weekly);
 
-    // InitiateCheckout: dispara no clique do botão que leva pro checkout
-    // externo (Hotmart/Kiwify/etc). O link abre em nova aba
-    // (target="_blank"), então a página atual nunca é descarregada — não é
-    // preciso delay artificial antes da navegação, o pixel tem tempo de
-    // sobra pra completar o envio. Sem guard de "1x por sessão" de
-    // propósito: cada clique é uma tentativa real de ir pro checkout, e
-    // InitiateCheckout pode (e deve) disparar de novo se o usuário clicar
-    // mais de uma vez.
+    // Lead + InitiateCheckout: ambos disparam no clique do botão que leva
+    // pro checkout externo (Last Link). Este quiz não tem formulário de
+    // captura de dado — o clique no CTA final é a ação mais próxima de
+    // "lead concluído" que existe no fluxo, por isso os dois eventos
+    // ficam juntos aqui. Lead guardado por sessionStorage (1x por sessão,
+    // mesmo que o usuário clique o botão mais de uma vez). InitiateCheckout
+    // SEM guard, de propósito: cada clique é uma tentativa real de ir pro
+    // checkout, e deve disparar de novo se o usuário clicar mais de uma vez.
+    // O link abre em nova aba (target="_blank"), então a página atual nunca
+    // é descarregada — não é preciso delay artificial antes da navegação,
+    // o pixel tem tempo de sobra pra completar o envio dos dois eventos.
     document.getElementById("cta-btn").addEventListener("click", function () {
+      if (!sessionStorage.getItem("_meta_lead_fired")) {
+        var leadEventId = generateEventId();
+        sessionStorage.setItem("_meta_lead_fired", "1");
+        sessionStorage.setItem("_meta_event_id_lead", leadEventId);
+        fbq("track", "Lead", { content_name: "Polimento Rápido em 14 Dias" }, { eventID: leadEventId });
+      }
+
       var checkoutEventId = generateEventId();
       sessionStorage.setItem("_meta_event_id_checkout", checkoutEventId);
       fbq(
