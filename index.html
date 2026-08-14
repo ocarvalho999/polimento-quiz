@@ -892,12 +892,10 @@
   }
 
   function renderResult() {
-    // PageView manual desta tela: no fluxo real deste quiz, "Resultado do
-    // Quiz" e "página final antes do checkout" são a MESMA tela (não há
-    // Landing Page nem página de resultado separadas neste código) — então
-    // disparamos um único PageView aqui, cobrindo as duas ao mesmo tempo,
-    // em vez de duplicar o evento para a mesma visualização de página.
-    fbq("track", "PageView");
+    // PageView NÃO dispara mais aqui, de propósito: o cliente quer o
+    // evento aparecendo uma única vez por sessão, disparado só pelo
+    // PageView automático da tela inicial (no <head>), pra não confundir
+    // as métricas de visualização de página no Gerenciador de Eventos.
 
     // Lead NÃO dispara mais aqui. Este quiz não tem formulário de captura
     // de dado (email/telefone) — chegar nesta tela é só uma visualização
