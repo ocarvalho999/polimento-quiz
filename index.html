@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quiz — Polimento Rápido em 14 Dias</title>
-<meta name="description" content="Descubra em 40 segundos quanto você pode ganhar polindo faróis.">
+<meta name="description" content="Fature + R$ 2.400/mês restaurando faróis, mesmo sem experiência alguma.">
 
 <script>
   // Captura do fbclid — precisa rodar ANTES de qualquer evento do pixel disparar.
@@ -533,35 +533,6 @@
   }
   .proof-line b { font-variant-numeric: tabular-nums; }
 
-  .includes {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .includes li {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    font-size: 14px;
-  }
-  .includes li::before {
-    content: "✓";
-    color: var(--clarity);
-    font-weight: 900;
-    flex: none;
-  }
-
-  .offer-headline {
-    margin: 0;
-    font-weight: 800;
-    font-size: 17px;
-    text-align: center;
-    text-wrap: balance;
-  }
-
   .offer-box {
     text-align: center;
     padding: 16px;
@@ -588,6 +559,283 @@
     text-decoration: line-through;
     color: var(--text-muted);
     margin-bottom: 2px;
+  }
+
+  .authority-block {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--clarity-soft);
+    border: 1px solid color-mix(in srgb, var(--clarity) 35%, transparent);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .authority-block .icon { font-size: 20px; flex: none; line-height: 1; }
+
+  .pricing-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pricing-hero-text {
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .pricing-hero-text b { color: var(--accent); }
+
+  .video-placeholder {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-md);
+    border: 1.5px dashed var(--border);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: 0 16px;
+  }
+  .video-placeholder .play-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .stat-card .stat-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .stat-card .stat-value {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-card .stat-sub {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .offer-box-link {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .curriculum-title {
+    margin: 0;
+    font-weight: 800;
+    font-size: 18px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .curriculum-subtitle {
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .aula-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .aula-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .aula-num {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .aula-title {
+    margin: 0 0 6px;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  .aula-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .aula-list li {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+  .aula-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .bonus-block {
+    position: relative;
+    padding: 18px 16px 16px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #ffc940, #ff8a00);
+    color: #2b1600;
+    overflow: hidden;
+  }
+  .bonus-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #c0272d;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 0 var(--radius-lg) 0 var(--radius-md);
+  }
+  .bonus-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .bonus-icon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+  }
+  .bonus-eyebrow {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .bonus-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .bonus-desc {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .bonus-checklist {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+  .bonus-checklist li {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    padding-left: 16px;
+    position: relative;
+  }
+  .bonus-checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    font-weight: 900;
+  }
+  .bonus-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .trust-footer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .trust-card {
+    text-align: center;
+    padding: 10px 6px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .trust-card .icon { font-size: 18px; }
+  .trust-card .title {
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .trust-card .sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.3;
   }
 
   .scarcity-banner {
@@ -625,19 +873,80 @@
   var root = document.getElementById("card");
   var CHECKOUT_URL = "https://lastlink.com/p/C1B559FD9/checkout-payment/";
 
+  // Preço por serviço (par de faróis) recalculado pra R$ 280 — antes era
+  // R$ 450, considerado exagerado. Base real: R$ 140 por farol avulso,
+  // R$ 280 pelo par, em menos de 2h de trabalho.
+  var PRICE_PER_SERVICE = 280;
+
   var HOURS_DATA = [
-    { label: "1 a 4 horas", services: 1, weekly: 450,
+    { label: "1 a 4 horas", services: 1, weekly: 1 * PRICE_PER_SERVICE,
       feedback: "Mesmo com 1 a 4 horas por semana você já consegue fazer seu primeiro serviço e ver o dinheiro entrando. É o ponto de partida perfeito pra quem está testando o método." },
-    { label: "Até 8 horas", services: 3, weekly: 1350,
-      feedback: "Com apenas 8 horas por semana você já tem potencial de R$ 1.350. Isso é mais do que muita gente ganha trabalhando o mês inteiro." },
-    { label: "12 horas", services: 5, weekly: 2250,
-      feedback: "Com 12 horas seu potencial sobe para R$ 2.250 por semana. Um bom extra que muda o final do mês." },
-    { label: "16 horas ou mais", services: 7, weekly: 3150,
-      feedback: "Com 16 horas ou mais você tem potencial de mais de R$ 3.000 por semana. Isso já é renda principal para muita gente." }
+    { label: "Até 8 horas", services: 3, weekly: 3 * PRICE_PER_SERVICE,
+      feedback: "Com apenas 8 horas por semana você já tem potencial de R$ 840. Isso é mais do que muita gente ganha trabalhando o mês inteiro." },
+    { label: "12 horas", services: 5, weekly: 5 * PRICE_PER_SERVICE,
+      feedback: "Com 12 horas seu potencial sobe para R$ 1.400 por semana. Um bom extra que muda o final do mês." },
+    { label: "16 horas ou mais", services: 7, weekly: 7 * PRICE_PER_SERVICE,
+      feedback: "Com 16 horas ou mais você tem potencial de quase R$ 2.000 por semana. Isso já é renda principal para muita gente." }
   ];
 
   var HOURS_REASON_STANDARD =
     "A indústria automotiva fatura mais de R$ 400 bilhões por ano. Você só precisa de uma fatia minúscula disso para mudar sua realidade.";
+
+  // Grade curricular exibida na tela de resultado, antes do checkout.
+  var AULAS = [
+    { n: "0", title: "Boas-vindas", items: [
+      "Apresentação completa do curso",
+      "Como consumir o conteúdo da melhor forma",
+      "Ficha de matrícula e primeiros passos"
+    ] },
+    { n: "1", title: "Fundamentos do sucesso", items: [
+      "Por que serviços rápidos são oportunidades de ouro",
+      "Por que faróis são a porta de entrada perfeita",
+      "Mentalidade pra construir um negócio sólido",
+      "Matemática: 1 farol/dia = quanto/mês?"
+    ] },
+    { n: "2", title: "Mão na massa: seu primeiro farol", items: [
+      "Lista completa de produtos (menos de R$ 200)",
+      "Processo passo a passo da restauração",
+      "Técnica exclusiva Cristallo de acabamento",
+      "Como evitar os erros mais comuns"
+    ] },
+    { n: "3", title: "Dominando a técnica premium", items: [
+      "Diferença entre serviço comum e premium",
+      "Segredos do acabamento que impressiona",
+      "Como garantir durabilidade",
+      "Primeira vitória: restaurar o farol do próprio carro"
+    ] },
+    { n: "4", title: "Vendendo valor e superando objeções", items: [
+      "Como responder “Tá caro, fulano cobra R$ 50”",
+      "Como responder “Não preciso agora”",
+      "Scripts de abordagem e fechamento testados",
+      "Template de orçamento profissional",
+      "Checklist de diagnóstico técnico"
+    ] },
+    { n: "5", title: "Escala e otimização", items: [
+      "Como ter clientes todo dia",
+      "Parcerias com lava-jatos, estéticas e revendas",
+      "Redes sociais que atraem clientes",
+      "Sistema de indicações no automático",
+      "Segunda vitória: 2 serviços/semana = R$ 2.400"
+    ] }
+  ];
+
+  function renderAulasHtml() {
+    return AULAS.map(function (a) {
+      var itemsHtml = a.items.map(function (i) { return "<li>" + i + "</li>"; }).join("");
+      return (
+        '<div class="aula-item">' +
+        '<div class="aula-num">' + a.n + "</div>" +
+        '<div class="aula-body">' +
+        '<p class="aula-title">Aula ' + a.n + " — " + a.title + "</p>" +
+        '<ul class="aula-list">' + itemsHtml + "</ul>" +
+        "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
 
   var QUESTIONS = [
     {
@@ -793,8 +1102,8 @@
       '<div class="screen">' +
       brandRow(1) +
       '<p class="invite-tag">🎯 Você foi convidado(a) a fazer esse teste rápido e exclusivo</p>' +
-      '<h1 class="headline">Descubra em <em>40 segundos</em> quanto você pode ganhar polindo faróis</h1>' +
-      '<p class="subtitle">Responda 7 perguntas rápidas e veja seu potencial real de renda extra.</p>' +
+      '<h1 class="headline">Fature <em>+ R$ 2.400/mês</em> restaurando faróis, mesmo sem experiência alguma</h1>' +
+      '<p class="subtitle">O mercado que gera bilhões por mês e que poucos têm conhecimento. Com menos de 6 horas de trabalho por semana, já tem gente fazendo +R$ 2.400 por mês, sem precisar abandonar o trabalho atual.</p>' +
       '<img class="step-photo" src="assets/step1.jpg" alt="Farol antes e depois do polimento, ao lado de relógio e dinheiro">' +
       '<button class="btn btn-primary" id="start-btn">Quero descobrir meu potencial</button>' +
       "</div>";
@@ -851,7 +1160,7 @@
         if (q.isHours) {
           var h = HOURS_DATA[i];
           reasonSlot.innerHTML =
-            '<div class="calc-badge">' + fmtServicos(h.services) + ' × R$ 450 = <b>' + fmtMoney(h.weekly) + '/semana</b></div>' +
+            '<div class="calc-badge">' + fmtServicos(h.services) + ' × ' + fmtMoney(PRICE_PER_SERVICE) + ' = <b>' + fmtMoney(h.weekly) + '/semana</b></div>' +
             '<div class="reason" style="margin-top:10px"><span class="mark">✓</span><span>' + h.feedback + "</span></div>" +
             '<p class="reason-standard" style="margin-top:8px">' + HOURS_REASON_STANDARD + "</p>";
         } else {
@@ -912,7 +1221,10 @@
 
     var h = HOURS_DATA[state.hoursChoice];
     var stepNum = TOTAL_STEPS;
-    var scarcityBanner = '<div class="scarcity-banner">⚠️ ATENÇÃO: ESSA OFERTA ENCERRA ' + todayLabel() + ' — DEPOIS O VALOR VOLTA AO NORMAL!</div>';
+    // Urgência com consequência concreta (não só "encerra hoje" genérico):
+    // nomeia as duas coisas específicas que a pessoa perde se não decidir
+    // hoje — o desconto e a aula bônus (ver bloco de bônus mais abaixo).
+    var scarcityBanner = '<div class="scarcity-banner">⚠️ SE VOCÊ NÃO GARANTIR HOJE, ' + todayLabel() + ': O VALOR VOLTA PRA R$ 37,90 E A AULA BÔNUS SAI DO PACOTE PRA SEMPRE.</div>';
     var html =
       '<div class="screen">' +
       brandRow(stepNum) +
@@ -942,14 +1254,50 @@
       "<p>Com menos de 2 meses, Lucas conta que os trabalhos estão a milhão — e comemora uma conquista que acabou de realizar: uma moto de R$ 10.300 paga à vista no Pix.</p>" +
       "<p>É esse tipo de conquista que uma renda extra pode começar a proporcionar.</p>" +
       "</div>" +
-      '<h2 class="offer-headline">Acesse agora o método completo por apenas R$ 19,90</h2>' +
-      '<ul class="includes">' +
-      "<li>Método passo a passo para fazer o primeiro serviço em menos de 15 dias</li>" +
-      "<li>Acesso via aplicativo + WhatsApp</li>" +
-      "<li>Comunidade de suporte</li>" +
-      "<li>Garantia de 30 dias</li>" +
+      // Autoridade: reforça o criador/sistema por trás do método (app +
+      // passo a passo + comunidade) e o número de alunos, de forma
+      // concreta em vez de só citar "método em 14 dias".
+      '<div class="authority-block">' +
+      '<span class="icon">🎓</span>' +
+      "<span>Mais de <b>500 alunos</b> já passaram pelo método — com acesso a um sistema completo: aplicativo com o passo a passo, comunidade de apoio e suporte direto pra tirar dúvidas.</span>" +
+      "</div>" +
+      // Bloco de preço/prova no formato pedido: texto + vídeo (a integrar)
+      // + caixa de preço + cards de estatística.
+      '<div class="pricing-hero">' +
+      '<p class="pricing-hero-text">Aprenda a técnica completa e transforme um investimento de <b>menos de R$ 200</b> em serviços de <b>R$ 140 a R$ 280</b>. Sua porta de entrada na estética automotiva.</p>' +
+      '<div class="video-placeholder"><span class="play-icon">▶</span><span>Vídeo explicativo em breve</span></div>' +
+      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 37,90</span>R$ 19,90</div><span class="offer-box-link">👇 Garanta sua vaga na oferta relâmpago</span></div>' +
+      '<div class="stat-grid">' +
+      '<div class="stat-card"><div class="stat-label">Investimento em produtos</div><div class="stat-value">Menos de R$ 200</div><div class="stat-sub">o curso custa apenas R$ 19,90</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Por serviço</div><div class="stat-value">R$ 140–280</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Tempo médio</div><div class="stat-value">Menos de 2h</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Meta mensal</div><div class="stat-value">R$ 2.400+</div></div>' +
+      "</div>" +
+      "</div>" +
+      // Grade curricular completa (Aula 0 a 5), conforme copy fornecida.
+      '<h2 class="curriculum-title">O que você vai aprender</h2>' +
+      '<p class="curriculum-subtitle">5 aulas práticas do zero até os primeiros R$ 140–280 na conta. <b>+ 1 aula bônus</b> de escala.</p>' +
+      '<div class="aula-list-wrap">' + renderAulasHtml() + "</div>" +
+      // Bônus com data dinâmica: sempre mostra o dia em que o lead está
+      // vendo a oferta (mesma lógica de todayLabel() já usada no banner
+      // de escassez), reforçando a urgência de comprar hoje.
+      '<div class="bonus-block">' +
+      '<span class="bonus-badge">Somente quem comprar hoje</span>' +
+      '<div class="bonus-header"><span class="bonus-icon">🎁</span><div><span class="bonus-eyebrow">Bônus exclusivo</span><p class="bonus-title">Aula Bônus — Seu Próximo Nível</p></div></div>' +
+      '<p class="bonus-desc">Disponível apenas para compras realizadas em <b>' + todayLabel() + '</b>. Depois dessa data, o bônus sai do pacote.</p>' +
+      '<ul class="bonus-checklist">' +
+      "<li>Como usar faróis pra vender serviços premium</li>" +
+      "<li>Como combinar serviços e aumentar ticket médio</li>" +
+      "<li>Próximos passos pra faturar R$ 10K+/mês</li>" +
+      "<li>Caminhos pra crescer na estética automotiva</li>" +
       "</ul>" +
-      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 37,90</span>R$ 19,90</div></div>' +
+      '<span class="bonus-pill">🕐 Válido somente hoje — não fique de fora</span>' +
+      "</div>" +
+      '<div class="trust-footer">' +
+      '<div class="trust-card"><div class="icon">🎓</div><div class="title">Certificado digital</div><div class="sub">Comprove que domina a técnica</div></div>' +
+      '<div class="trust-card"><div class="icon">📅</div><div class="title">Acesso por 1 ano</div><div class="sub">Assista quantas vezes quiser</div></div>' +
+      '<div class="trust-card"><div class="icon">📱</div><div class="title">Celular e computador</div><div class="sub">Onde estiver, quando quiser</div></div>' +
+      "</div>" +
       scarcityBanner +
       '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 19,90</a>' +
       "</div>";
