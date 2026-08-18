@@ -561,19 +561,6 @@
     margin-bottom: 2px;
   }
 
-  .authority-block {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background: var(--clarity-soft);
-    border: 1px solid color-mix(in srgb, var(--clarity) 35%, transparent);
-    font-size: 13.5px;
-    line-height: 1.5;
-  }
-  .authority-block .icon { font-size: 20px; flex: none; line-height: 1; }
-
   .pricing-hero {
     display: flex;
     flex-direction: column;
@@ -586,35 +573,61 @@
   }
   .pricing-hero-text b { color: var(--accent); }
 
-  .video-placeholder {
-    aspect-ratio: 16 / 9;
+  .video-embed {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    max-height: 480px;
     border-radius: var(--radius-md);
-    border: 1.5px dashed var(--border);
-    background: var(--surface-2);
+    border: 1px solid var(--border);
+    background: #000;
+    display: block;
+    object-fit: cover;
+  }
+
+  .instructor-block {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    gap: 12px;
+  }
+  .instructor-eyebrow {
+    margin: 0;
     text-align: center;
-    padding: 0 16px;
-  }
-  .video-placeholder .play-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--accent-soft);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
   }
+  .instructor-name {
+    margin: 0;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .instructor-title {
+    margin: 0;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .instructor-photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .instructor-bio {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .instructor-bio p { margin: 0; }
 
   .stat-grid {
     display: grid;
@@ -1254,18 +1267,25 @@
       "<p>Com menos de 2 meses, Lucas conta que os trabalhos estão a milhão — e comemora uma conquista que acabou de realizar: uma moto de R$ 10.300 paga à vista no Pix.</p>" +
       "<p>É esse tipo de conquista que uma renda extra pode começar a proporcionar.</p>" +
       "</div>" +
-      // Autoridade: reforça o criador/sistema por trás do método (app +
-      // passo a passo + comunidade) e o número de alunos, de forma
-      // concreta em vez de só citar "método em 14 dias".
-      '<div class="authority-block">' +
-      '<span class="icon">🎓</span>' +
-      "<span>Mais de <b>500 alunos</b> já passaram pelo método — com acesso a um sistema completo: aplicativo com o passo a passo, comunidade de apoio e suporte direto pra tirar dúvidas.</span>" +
+      // Autoridade: seção do instrutor real (foto + bio), substituindo o
+      // texto genérico anterior — mostra concretamente quem é o criador e
+      // a operação por trás do método, conforme material enviado.
+      '<div class="instructor-block">' +
+      '<p class="instructor-eyebrow">Conheça seu instrutor</p>' +
+      '<h2 class="instructor-name">Marcos Cristallo</h2>' +
+      '<p class="instructor-title">Fundador da <b>Cristallo Farol Brilhante</b> — referência em estética automotiva e <b>Detail House</b></p>' +
+      '<img class="instructor-photo" src="assets/instructor-marcos.jpg" alt="Marcos Cristallo, fundador da Detail House Academy, de braços cruzados numa oficina de estética automotiva">' +
+      '<div class="instructor-bio">' +
+      "<p>Fala, galera do brilho! Eu sou o <b>Marcos Cristallo</b>, criador da <b>Detail House</b>.</p>" +
+      "<p>Criei esse material com base em uma das maiores operações de estética automotiva do país.</p>" +
+      "<p>Nos últimos anos, ensinei <b>centenas de pessoas</b> a mudarem de vida com estética automotiva — desde quem estava desempregado até profissionais escalando o próprio negócio. Agora quero te mostrar o caminho mais rápido: restauração de faróis.</p>" +
       "</div>" +
-      // Bloco de preço/prova no formato pedido: texto + vídeo (a integrar)
-      // + caixa de preço + cards de estatística.
+      "</div>" +
+      // Bloco de preço/prova no formato pedido: texto + vídeo + caixa de
+      // preço + cards de estatística.
       '<div class="pricing-hero">' +
       '<p class="pricing-hero-text">Aprenda a técnica completa e transforme um investimento de <b>menos de R$ 200</b> em serviços de <b>R$ 140 a R$ 280</b>. Sua porta de entrada na estética automotiva.</p>' +
-      '<div class="video-placeholder"><span class="play-icon">▶</span><span>Vídeo explicativo em breve</span></div>' +
+      '<video class="video-embed" src="assets/vsl-farois.mp4" poster="assets/vsl-farois-poster.jpg" controls playsinline preload="metadata"></video>' +
       '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 37,90</span>R$ 19,90</div><span class="offer-box-link">👇 Garanta sua vaga na oferta relâmpago</span></div>' +
       '<div class="stat-grid">' +
       '<div class="stat-card"><div class="stat-label">Investimento em produtos</div><div class="stat-value">Menos de R$ 200</div><div class="stat-sub">o curso custa apenas R$ 19,90</div></div>' +
