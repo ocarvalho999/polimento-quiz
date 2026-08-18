@@ -388,60 +388,6 @@
     margin: 0;
   }
 
-  .lens-compare {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .lens {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-  .lens .tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 3px 8px;
-    border-radius: 100px;
-    background: rgba(0,0,0,0.5);
-    color: #fff;
-  }
-  .lens-before {
-    background:
-      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15), transparent 60%),
-      linear-gradient(135deg, #7a5a1e, #4a3a1a 60%, #2c2416);
-    filter: blur(1.5px) saturate(0.7);
-  }
-  .lens-before::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(115deg, rgba(0,0,0,0.12) 0 2px, transparent 2px 6px);
-  }
-  .lens-after {
-    background:
-      radial-gradient(circle at 32% 28%, #ffffff, var(--clarity) 35%, #0d6b78 100%);
-  }
-  .lens-after::after {
-    content: "";
-    position: absolute;
-    top: 14%;
-    left: 20%;
-    width: 22%;
-    height: 40%;
-    background: rgba(255,255,255,0.75);
-    border-radius: 50%;
-    filter: blur(3px);
-    transform: rotate(-20deg);
-  }
-
   .step-photo {
     width: 100%;
     aspect-ratio: 5 / 4;
@@ -1249,23 +1195,19 @@
       '<li>Potencial estimado: <b>' + fmtMoney(h.weekly) + "/semana</b>.</li>" +
       "</ul>" +
       '<p class="future-pacing">Imagine receber esse valor toda semana, direto no seu Pix — só com o tempo que você já tem disponível hoje.</p>' +
-      '<div class="lens-compare" aria-hidden="true">' +
-      '<div class="lens lens-before"><span class="tag">Antes</span></div>' +
-      '<div class="lens lens-after"><span class="tag">Depois</span></div>' +
-      "</div>" +
-      '<div class="proof-line">' +
-      '<span>A indústria automotiva fatura mais de <b>R$ 400 bilhões</b> por ano.</span>' +
-      '<span>Quem já está fazendo polimento de faróis do jeito certo está tirando de <b>R$ 3.000 a R$ 7.000+</b> por mês.</span>' +
-      '<span>Você acabou de ver que com poucas horas por semana já é possível mudar seu final de mês.</span>' +
-      "</div>" +
-      // Prova social do Lucas: acrescentada logo depois do bloco de proof
-      // que já existia, sem alterar nenhuma das linhas acima. Continua
-      // normalmente pra oferta depois do depoimento.
+      // Prova social do Lucas no lugar do antes/depois genérico: em vez de
+      // um gráfico ilustrativo, mostra a prova real de um aluno logo depois
+      // do resultado calculado.
       '<div class="testimonial">' +
       "<p>E não estamos falando só de números na tela…</p>" +
       '<img src="assets/testimonial-lucas.jpg" alt="Print do WhatsApp do aluno Lucas contando que os trabalhos estão a milhão e mostrando o comprovante Pix da compra de uma moto">' +
       "<p>Com menos de 2 meses, Lucas conta que os trabalhos estão a milhão — e comemora uma conquista que acabou de realizar: uma moto de R$ 10.300 paga à vista no Pix.</p>" +
       "<p>É esse tipo de conquista que uma renda extra pode começar a proporcionar.</p>" +
+      "</div>" +
+      '<div class="proof-line">' +
+      '<span>A indústria automotiva fatura mais de <b>R$ 400 bilhões</b> por ano.</span>' +
+      '<span>Quem já está fazendo polimento de faróis do jeito certo está tirando de <b>R$ 3.000 a R$ 7.000+</b> por mês.</span>' +
+      '<span>Você acabou de ver que com poucas horas por semana já é possível mudar seu final de mês.</span>' +
       "</div>" +
       // Autoridade: seção do instrutor real (foto + bio), substituindo o
       // texto genérico anterior — mostra concretamente quem é o criador e
