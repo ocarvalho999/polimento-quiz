@@ -832,6 +832,53 @@
   var root = document.getElementById("card");
   var CHECKOUT_URL = "https://lastlink.com/p/C1B559FD9/checkout-payment/";
 
+  // Funil de etapas (monitoramento de % de acesso/abandono por tela) —
+  // cole aqui a URL do Web App do Apps Script (mesmo padrão do
+  // quiz-muscleup). Enquanto vazia, nada é enviado.
+  var FUNIL_WEBHOOK_URL = "";
+  var STEP_NAMES = [
+    "Intro",
+    "P1 - Já fez polimento",
+    "P2 - Situação que incomoda",
+    "P3 - Implicação (SPIN)",
+    "P4 - Meta em 30 dias",
+    "P5 - Horas por semana",
+    "P6 - Possui garagem",
+    "P7 - O que impede começar",
+    "Resultado/Oferta"
+  ];
+
+  function getSessionId() {
+    var id = sessionStorage.getItem("_funil_session_id");
+    if (!id) {
+      id = generateEventId();
+      sessionStorage.setItem("_funil_session_id", id);
+    }
+    return id;
+  }
+
+  function trackFunilStep(step) {
+    if (!FUNIL_WEBHOOK_URL) return;
+    var flag = "_funil_step_" + step;
+    if (sessionStorage.getItem(flag)) return; // 1x por sessão por etapa
+    sessionStorage.setItem(flag, "1");
+
+    var params = new URLSearchParams(window.location.search);
+    fetch(FUNIL_WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        session_id: getSessionId(),
+        etapa_indice: step,
+        etapa_nome: STEP_NAMES[step] || ("Etapa " + step),
+        utm_source: params.get("utm_source") || "",
+        utm_campaign: params.get("utm_campaign") || "",
+        url: window.location.href
+      })
+    }).catch(function () {});
+  }
+
   // Preço por serviço (par de faróis) recalculado pra R$ 280 — antes era
   // R$ 450, considerado exagerado. Base real: R$ 140 por farol avulso,
   // R$ 280 pelo par, em menos de 2h de trabalho.
@@ -1319,6 +1366,7 @@
   }
 
   function render() {
+    trackFunilStep(state.step);
     if (state.step === 0) return renderIntro();
     if (state.step <= QUESTIONS.length) return renderQuestion(state.step - 1);
     return renderResult();
