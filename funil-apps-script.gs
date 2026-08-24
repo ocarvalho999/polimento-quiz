@@ -1,7 +1,8 @@
 /**
  * Recebe um evento por (sessão, etapa) toda vez que alguém vê uma tela
- * do quiz, grava numa aba "Eventos" e monta automaticamente 3 painéis
- * com fórmulas QUERY que se atualizam sozinhas conforme os dados chegam:
+ * do quiz, grava numa aba "Eventos" e recalcula automaticamente 4
+ * painéis (valores já computados pelo próprio script, não fórmulas —
+ * evita o erro de "planilha em português usa ; em vez de ,"):
  *
  *   - "Funil": quantas sessões únicas chegaram em cada etapa e o % em
  *     relação à etapa 0 (entrada no quiz) — pra ver onde as pessoas
@@ -21,10 +22,9 @@
  * 5. Copie a URL do App da Web gerada (termina em /exec) e me envie —
  *    eu colo ela na constante FUNIL_WEBHOOK_URL do quiz.
  *
- * As abas "Funil" e "Acessos por..." são criadas automaticamente no
- * primeiro evento recebido. Se você editar as fórmulas manualmente,
- * elas NÃO são sobrescritas depois — o script só cria a aba se ela
- * ainda não existir.
+ * As abas "Funil" e "Acessos por..." são recalculadas do zero a cada
+ * evento recebido — não edite as células de dados delas manualmente,
+ * porque a próxima gravação sobrescreve.
  */
 
 const SHEET_EVENTOS = "Eventos";
@@ -53,7 +53,7 @@ function doPost(e) {
     data.url || ""
   ]);
 
-  garantirPaineis_();
+  atualizarPaineis_();
 
   return ContentService
     .createTextOutput(JSON.stringify({ ok: true }))
@@ -74,52 +74,91 @@ function getOrCreateEventosSheet_() {
   return sheet;
 }
 
-function garantirPaineis_() {
+function atualizarPaineis_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  criarPainelFunil_(ss);
-  criarPainelAcessos_(ss, "Acessos por Dia", "B");
-  criarPainelAcessos_(ss, "Acessos por Semana", "C");
-  criarPainelAcessos_(ss, "Acessos por Mês", "D");
+  const eventos = lerEventos_(ss);
+  atualizarFunil_(ss, eventos);
+  atualizarAcessos_(ss, eventos, "Acessos por Dia", function (ev) { return ev.data; });
+  atualizarAcessos_(ss, eventos, "Acessos por Semana", function (ev) { return ev.semana; });
+  atualizarAcessos_(ss, eventos, "Acessos por Mês", function (ev) { return ev.mes; });
 }
 
-function criarPainelFunil_(ss) {
-  if (ss.getSheetByName("Funil")) return; // já existe, não mexe
-  const sheet = ss.insertSheet("Funil");
+function lerEventos_(ss) {
+  const sheet = ss.getSheetByName(SHEET_EVENTOS);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const valores = sheet.getRange(2, 1, lastRow - 1, HEADERS_EVENTOS.length).getValues();
+  return valores
+    .filter(function (row) { return row[4]; }) // precisa ter Sessão ID
+    .map(function (row) {
+      return {
+        data: row[1], semana: row[2], mes: row[3],
+        sessionId: row[4], etapaIndice: row[5], etapaNome: row[6]
+      };
+    });
+}
 
-  sheet.getRange("A1:D1").setValues([["Etapa", "Nome", "Sessões Únicas", "% do Início"]]);
-  sheet.getRange("A1:D1").setFontWeight("bold");
-  sheet.setFrozenRows(1);
+function atualizarFunil_(ss, eventos) {
+  const sheet = getOrCreateSheetComCabecalho_(ss, "Funil", ["Etapa", "Nome", "Sessões Únicas", "% do Início"]);
 
-  sheet.getRange("A2").setFormula(
-    '=QUERY(' + SHEET_EVENTOS + '!E2:G, ' +
-    '"select F, G, count(E) where F is not null group by F, G order by F ' +
-    'label F \'Etapa\', G \'Nome\', count(E) \'Sessões Únicas\'", 0)'
-  );
+  const porEtapa = {};
+  eventos.forEach(function (ev) {
+    const idx = ev.etapaIndice;
+    if (idx === "" || idx === null || idx === undefined) return;
+    if (!porEtapa[idx]) porEtapa[idx] = { nome: ev.etapaNome, sessoes: {} };
+    porEtapa[idx].sessoes[ev.sessionId] = true;
+  });
 
-  // % em relação à etapa 0 (linha 2). Cobre até 9 etapas (índices 0-8) —
-  // se o quiz ganhar mais telas no futuro, é só arrastar a fórmula pra baixo.
-  for (let linha = 2; linha <= 10; linha++) {
-    sheet.getRange("D" + linha).setFormula('=IFERROR(C' + linha + '/C$2, "")');
-    sheet.getRange("D" + linha).setNumberFormat("0.0%");
+  const indices = Object.keys(porEtapa).map(Number).sort(function (a, b) { return a - b; });
+  const base = indices.length ? Object.keys(porEtapa[indices[0]].sessoes).length : 0;
+
+  const linhas = indices.map(function (idx) {
+    const contagem = Object.keys(porEtapa[idx].sessoes).length;
+    const pct = base > 0 ? contagem / base : 0;
+    return [idx, porEtapa[idx].nome, contagem, pct];
+  });
+
+  limparEEscrever_(sheet, linhas, 4);
+  if (linhas.length) sheet.getRange(2, 4, linhas.length, 1).setNumberFormat("0.0%");
+}
+
+function atualizarAcessos_(ss, eventos, nomeAba, chaveFn) {
+  const sheet = getOrCreateSheetComCabecalho_(ss, nomeAba, ["Período", "Sessões (entraram no quiz)"]);
+
+  const porPeriodo = {};
+  eventos.forEach(function (ev) {
+    if (Number(ev.etapaIndice) !== 0) return;
+    const chave = chaveFn(ev);
+    if (!porPeriodo[chave]) porPeriodo[chave] = {};
+    porPeriodo[chave][ev.sessionId] = true;
+  });
+
+  const periodos = Object.keys(porPeriodo).sort().reverse();
+  const linhas = periodos.map(function (p) {
+    return [p, Object.keys(porPeriodo[p]).length];
+  });
+
+  limparEEscrever_(sheet, linhas, 2);
+}
+
+function getOrCreateSheetComCabecalho_(ss, nome, cabecalho) {
+  let sheet = ss.getSheetByName(nome);
+  if (!sheet) {
+    sheet = ss.insertSheet(nome);
+    const range = sheet.getRange(1, 1, 1, cabecalho.length);
+    range.setValues([cabecalho]);
+    range.setFontWeight("bold");
+    sheet.setFrozenRows(1);
   }
-
-  sheet.autoResizeColumns(1, 4);
+  return sheet;
 }
 
-function criarPainelAcessos_(ss, nomeAba, colunaAgrupamento) {
-  if (ss.getSheetByName(nomeAba)) return; // já existe, não mexe
-  const sheet = ss.insertSheet(nomeAba);
-
-  sheet.getRange("A1:B1").setValues([["Período", "Sessões (entraram no quiz)"]]);
-  sheet.getRange("A1:B1").setFontWeight("bold");
-  sheet.setFrozenRows(1);
-
-  sheet.getRange("A2").setFormula(
-    '=QUERY(' + SHEET_EVENTOS + '!B2:F, ' +
-    '"select ' + colunaAgrupamento + ', count(E) where F=0 group by ' + colunaAgrupamento + ' ' +
-    'order by ' + colunaAgrupamento + ' desc ' +
-    'label ' + colunaAgrupamento + ' \'Período\', count(E) \'Sessões\'", 0)'
-  );
-
-  sheet.autoResizeColumns(1, 2);
+function limparEEscrever_(sheet, linhas, numColunas) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, numColunas).clearContent();
+  }
+  if (linhas.length) {
+    sheet.getRange(2, 1, linhas.length, numColunas).setValues(linhas);
+  }
 }
