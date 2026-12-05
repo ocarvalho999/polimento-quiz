@@ -379,6 +379,11 @@
     box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
   }
   .btn-primary:hover { filter: brightness(1.06); }
+  #cta-btn {
+    background: #70AD06;
+    color: #fff;
+    box-shadow: 0 10px 24px -10px rgba(112, 173, 6, 0.7);
+  }
 
   .footnote {
     font-size: 12px;
@@ -1230,7 +1235,7 @@
     // Urgência com consequência concreta (não só "encerra hoje" genérico):
     // nomeia as duas coisas específicas que a pessoa perde se não decidir
     // hoje — o desconto e a aula bônus (ver bloco de bônus mais abaixo).
-    var scarcityBanner = '<div class="scarcity-banner">⚠️ SE VOCÊ NÃO GARANTIR HOJE, ' + todayLabel() + ': O VALOR VOLTA PRA R$ 37,90 E A AULA BÔNUS SAI DO PACOTE PRA SEMPRE.</div>';
+    var scarcityBanner = '<div class="scarcity-banner">⚠️ SE VOCÊ NÃO GARANTIR HOJE, ' + todayLabel() + ': O VALOR VOLTA PRA R$ 67,90 E A AULA BÔNUS SAI DO PACOTE PRA SEMPRE.</div>';
     var html =
       '<div class="screen">' +
       brandRow(stepNum) +
@@ -1273,9 +1278,9 @@
       '<div class="pricing-hero">' +
       '<p class="pricing-hero-text">Aprenda a técnica completa e transforme um investimento de <b>menos de R$ 200</b> em serviços de <b>R$ 140 a R$ 280</b>. Sua porta de entrada na estética automotiva.</p>' +
       '<video class="video-embed" src="assets/vsl-farois.mp4" poster="assets/vsl-farois-poster.jpg" controls playsinline preload="metadata"></video>' +
-      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 37,90</span>R$ 19,90</div><span class="offer-box-link">👇 Garanta sua vaga na oferta relâmpago</span></div>' +
+      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 67,90</span>R$ 29,90</div><span class="offer-box-link">👇 Garanta sua vaga na oferta relâmpago</span></div>' +
       '<div class="stat-grid">' +
-      '<div class="stat-card"><div class="stat-label">Investimento em produtos</div><div class="stat-value">Menos de R$ 200</div><div class="stat-sub">o curso custa apenas R$ 19,90</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Investimento em produtos</div><div class="stat-value">Menos de R$ 200</div><div class="stat-sub">o curso custa apenas R$ 29,90</div></div>' +
       '<div class="stat-card"><div class="stat-label">Por serviço</div><div class="stat-value">R$ 140–280</div></div>' +
       '<div class="stat-card"><div class="stat-label">Tempo médio</div><div class="stat-value">Menos de 2h</div></div>' +
       '<div class="stat-card"><div class="stat-label">Meta mensal</div><div class="stat-value">R$ 2.400+</div></div>' +
@@ -1306,7 +1311,7 @@
       '<div class="trust-card"><div class="icon">📱</div><div class="title">Celular e computador</div><div class="sub">Onde estiver, quando quiser</div></div>' +
       "</div>" +
       scarcityBanner +
-      '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 19,90</a>' +
+      '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 29,90</a>' +
       "</div>";
     root.innerHTML = html;
 
@@ -1336,7 +1341,7 @@
       fbq(
         "track",
         "InitiateCheckout",
-        { content_name: "Polimento Rápido em 14 Dias", value: 19.9, currency: "BRL" },
+        { content_name: "Polimento Rápido em 14 Dias", value: 29.9, currency: "BRL" },
         { eventID: checkoutEventId }
       );
     });
