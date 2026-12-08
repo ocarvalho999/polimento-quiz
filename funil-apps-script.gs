@@ -34,12 +34,56 @@ const HEADERS_EVENTOS = [
   "UTM Source", "UTM Campaign", "URL"
 ];
 
+const SHEET_RESPOSTAS = "Respostas";
+const HEADERS_RESPOSTAS = [
+  "Timestamp", "Data", "Sessão ID", "Etapa Índice",
+  "Pergunta", "Resposta", "UTM Source", "UTM Campaign"
+];
+
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
-  const sheet = getOrCreateEventosSheet_();
   const tz = Session.getScriptTimeZone();
   const agora = new Date();
 
+  // Trava: com várias visitas ao mesmo tempo, uma gravação esperava a
+  // outra terminar em vez de atropelar (antes eventos se perdiam).
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    if (data.tipo === "resposta") {
+      gravarResposta_(data, tz, agora);
+    } else {
+      gravarEvento_(data, tz, agora);
+      atualizarPaineis_();
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Respostas de cada pergunta vão para uma aba própria, uma linha por
+// pergunta respondida (a última resposta antes de clicar em Continuar).
+function gravarResposta_(data, tz, agora) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = getOrCreateSheetComCabecalho_(ss, SHEET_RESPOSTAS, HEADERS_RESPOSTAS);
+  sheet.appendRow([
+    agora,
+    Utilities.formatDate(agora, tz, "yyyy-MM-dd"),
+    data.session_id || "",
+    data.etapa_indice,
+    data.etapa_nome || "",
+    data.resposta || "",
+    data.utm_source || "",
+    data.utm_campaign || ""
+  ]);
+}
+
+function gravarEvento_(data, tz, agora) {
+  const sheet = getOrCreateEventosSheet_();
   sheet.appendRow([
     agora,
     Utilities.formatDate(agora, tz, "yyyy-MM-dd"),
@@ -52,12 +96,6 @@ function doPost(e) {
     data.utm_campaign || "",
     data.url || ""
   ]);
-
-  atualizarPaineis_();
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function getOrCreateEventosSheet_() {

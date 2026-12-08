@@ -850,8 +850,39 @@
     "P5 - Horas por semana",
     "P6 - Possui garagem",
     "P7 - O que impede começar",
-    "Resultado/Oferta"
+    "Resultado/Oferta",
+    "Clique no checkout"
   ];
+
+  // Só o site oficial grava na planilha: testes locais e endereços de
+  // prévia da Vercel não misturam com o tráfego real.
+  var FUNIL_HOST = "polimento-quiz.vercel.app";
+
+  function enviarFunil(payload) {
+    if (!FUNIL_WEBHOOK_URL || window.location.hostname !== FUNIL_HOST) return;
+    var params = new URLSearchParams(window.location.search);
+    payload.session_id = getSessionId();
+    payload.utm_source = params.get("utm_source") || "";
+    payload.utm_campaign = params.get("utm_campaign") || "";
+    fetch(FUNIL_WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  }
+
+  // Resposta escolhida em cada pergunta (a última antes de clicar em
+  // Continuar), gravada na aba "Respostas" da planilha.
+  function trackResposta(step, resposta) {
+    enviarFunil({
+      tipo: "resposta",
+      etapa_indice: step,
+      etapa_nome: STEP_NAMES[step] || ("Etapa " + step),
+      resposta: resposta
+    });
+  }
 
   function getSessionId() {
     var id = sessionStorage.getItem("_funil_session_id");
@@ -868,20 +899,11 @@
     if (sessionStorage.getItem(flag)) return; // 1x por sessão por etapa
     sessionStorage.setItem(flag, "1");
 
-    var params = new URLSearchParams(window.location.search);
-    fetch(FUNIL_WEBHOOK_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        session_id: getSessionId(),
-        etapa_indice: step,
-        etapa_nome: STEP_NAMES[step] || ("Etapa " + step),
-        utm_source: params.get("utm_source") || "",
-        utm_campaign: params.get("utm_campaign") || "",
-        url: window.location.href
-      })
-    }).catch(function () {});
+    enviarFunil({
+      etapa_indice: step,
+      etapa_nome: STEP_NAMES[step] || ("Etapa " + step),
+      url: window.location.href
+    });
   }
 
   // Preço por serviço (par de faróis) recalculado pra R$ 280 — antes era
@@ -1144,6 +1166,7 @@
     var optionsEl = document.getElementById("options");
     var reasonSlot = document.getElementById("reason-slot");
     var continueBtn = document.getElementById("continue-btn");
+    var respostaEscolhida = "";
 
     q.options.forEach(function (opt, i) {
       var btn = document.createElement("button");
@@ -1152,6 +1175,7 @@
       btn.innerHTML = "<span>" + opt.label + "</span>";
       btn.addEventListener("click", function () {
         if (q.isHours) state.hoursChoice = i;
+        respostaEscolhida = btn.textContent.trim();
 
         // QuizStart: dispara assim que o usuário responde a 1ª pergunta do
         // quiz (qIndex 0) — não no simples carregamento da tela. Guardado
@@ -1214,6 +1238,7 @@
           quiz_name: "polimento_rapido_14_dias"
         });
       }
+      trackResposta(state.step, respostaEscolhida);
       state.step = state.step + 1;
       render();
     });
@@ -1329,6 +1354,9 @@
     // é descarregada — não é preciso delay artificial antes da navegação,
     // o pixel tem tempo de sobra pra completar o envio dos dois eventos.
     document.getElementById("cta-btn").addEventListener("click", function () {
+      // Etapa 9 da planilha do funil: clicou no botão que leva ao checkout.
+      trackFunilStep(STEP_NAMES.length - 1);
+
       if (!sessionStorage.getItem("_meta_lead_fired")) {
         var leadEventId = generateEventId();
         sessionStorage.setItem("_meta_lead_fired", "1");
