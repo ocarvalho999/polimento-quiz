@@ -65,6 +65,35 @@ function doPost(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+// Leitura para o dashboard (site na Vercel): devolve as abas Eventos e
+// Respostas em JSON, só para quem mandar a chave certa (?k=...).
+// A chave fica só na cópia colada no Google, nunca no GitHub.
+const DASH_KEY = "COLE_A_CHAVE_AQUI";
+
+function doGet(e) {
+  const k = (e && e.parameter && e.parameter.k) || "";
+  if (!DASH_KEY || DASH_KEY === "COLE_A_CHAVE_AQUI" || k !== DASH_KEY) {
+    return json_({ ok: false, erro: "chave" });
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return json_({
+    ok: true,
+    agora: new Date().toISOString(),
+    eventos: lerAba_(ss, SHEET_EVENTOS, 2, 8),   // colunas B a I
+    respostas: lerAba_(ss, SHEET_RESPOSTAS, 2, 5) // colunas B a F
+  });
+}
+
+function lerAba_(ss, nome, colInicio, numCols) {
+  const sheet = ss.getSheetByName(nome);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, colInicio, sheet.getLastRow() - 1, numCols).getDisplayValues();
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
 // Respostas de cada pergunta vão para uma aba própria, uma linha por
 // pergunta respondida (a última resposta antes de clicar em Continuar).
 function gravarResposta_(data, tz, agora) {
