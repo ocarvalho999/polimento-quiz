@@ -51,11 +51,28 @@
   // "Automatic" está ativa no Gerenciador de Eventos. O comando abaixo só
   // garante isso de forma explícita direto no código.
   fbq("set", "autoConfig", true, "1393400136040676");
-  fbq("init", "1393400136040676");
+
+  // ID anônimo e fixo deste navegador (external_id). Vai igual pelo pixel e
+  // pela API de Conversões, o que ajuda a Meta a juntar os dois e a
+  // reconhecer a mesma pessoa em visitas diferentes. Não é dado pessoal.
+  window.__fqExternalId = (function () {
+    try {
+      var k = "_fq_ext_id", v = localStorage.getItem(k);
+      if (!v) {
+        v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) { return ""; }
+  })();
+  fbq("init", "1393400136040676", window.__fqExternalId ? { external_id: window.__fqExternalId } : {});
 
   // PageView automático do carregamento inicial — cobre a Etapa 1 (primeira
   // tela do quiz), o ponto de entrada do tráfego pago vindo do anúncio.
-  fbq("track", "PageView");
+  // O eventID permite à Meta juntar este evento com a cópia que vai pela
+  // API de Conversões (enviada mais abaixo, em metaEvent).
+  window.__fqPageViewId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "pv-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  fbq("track", "PageView", {}, { eventID: window.__fqPageViewId });
 </script>
 <noscript
   ><img
@@ -1117,6 +1134,77 @@
     });
   }
 
+  // ---------------------------------------------------------------------
+  // Eventos da Meta: um único lugar dispara o pixel (navegador) e manda a
+  // mesma cópia, com o mesmo eventID, para a API de Conversões (/api/capi,
+  // servidor da Vercel). A Meta junta as duas e conta uma vez só.
+  // once: chave do sessionStorage para disparar só 1x por sessão.
+  // ---------------------------------------------------------------------
+  var CAPI_URL = "/api/capi";
+
+  function lerCookie(nome) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + nome + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  function fbcAtual() {
+    var c = lerCookie("_fbc");
+    if (c) return c;
+    var fbclid = new URLSearchParams(window.location.search).get("fbclid");
+    return fbclid ? "fb.1." + Date.now() + "." + fbclid : "";
+  }
+
+  function enviarCapi(nome, eventId, dados) {
+    if (window.location.hostname !== FUNIL_HOST) return; // testes e prévias não vão para a Meta
+    var corpo = JSON.stringify({
+      event_name: nome,
+      event_id: eventId,
+      event_source_url: window.location.href,
+      custom_data: dados || {},
+      fbp: lerCookie("_fbp"),
+      fbc: fbcAtual(),
+      external_id: window.__fqExternalId || ""
+    });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(CAPI_URL, new Blob([corpo], { type: "application/json" }))) return;
+    } catch (e) {}
+    fetch(CAPI_URL, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: corpo }).catch(function () {});
+  }
+
+  function metaEvent(nome, dados, opcoes) {
+    opcoes = opcoes || {};
+    if (opcoes.once) {
+      if (sessionStorage.getItem(opcoes.once)) return null;
+      sessionStorage.setItem(opcoes.once, "1");
+    }
+    var eventId = opcoes.eventId || generateEventId();
+    fbq(opcoes.custom ? "trackCustom" : "track", nome, dados || {}, { eventID: eventId });
+    enviarCapi(nome, eventId, dados);
+    return eventId;
+  }
+
+  // Respostas do quiz (pergunta → resposta), para mandar junto com os
+  // eventos de lead qualificado. Assim dá para criar no Gerenciador de
+  // Eventos conversões e públicos só com o perfil que mais compra.
+  var CAMPOS_RESPOSTA = ["", "ja_fez_polimento", "incomodo", "implicacao", "meta_30_dias", "horas_semana", "possui_garagem", "objecao"];
+
+  function guardarResposta(step, resposta) {
+    var r = {};
+    try { r = JSON.parse(sessionStorage.getItem("_fq_respostas") || "{}"); } catch (e) {}
+    if (CAMPOS_RESPOSTA[step]) r[CAMPOS_RESPOSTA[step]] = resposta;
+    sessionStorage.setItem("_fq_respostas", JSON.stringify(r));
+  }
+
+  function dadosDoLead(extra) {
+    var r = {};
+    try { r = JSON.parse(sessionStorage.getItem("_fq_respostas") || "{}"); } catch (e) {}
+    var base = { content_name: "Polimento Rápido em 14 Dias", content_category: "quiz_polimento" };
+    var k;
+    for (k in r) base[k] = r[k];
+    for (k in (extra || {})) base[k] = extra[k];
+    return base;
+  }
+
   var WEEKDAY_NAMES = ["DOMINGO", "SEGUNDA-FEIRA", "TERÇA-FEIRA", "QUARTA-FEIRA", "QUINTA-FEIRA", "SEXTA-FEIRA", "SÁBADO"];
 
   function todayLabel() {
@@ -1182,9 +1270,8 @@
         // por sessionStorage pra disparar só 1x por sessão, mesmo se o
         // usuário trocar a resposta dessa 1ª pergunta várias vezes (a tela
         // permite corrigir a escolha) ou a tela for re-renderizada.
-        if (qIndex === 0 && !sessionStorage.getItem("_meta_quizstart_fired")) {
-          sessionStorage.setItem("_meta_quizstart_fired", "1");
-          fbq("trackCustom", "QuizStart");
+        if (qIndex === 0) {
+          metaEvent("QuizStart", { quiz_name: "polimento_rapido_14_dias" }, { custom: true, once: "_meta_quizstart_fired" });
         }
 
         optionsEl.classList.add("has-selection");
@@ -1231,12 +1318,12 @@
       // índice do checkpoint (qIndex 3) precisa ser revisado manualmente
       // se o número de perguntas mudar de novo, pra continuar caindo
       // dentro da faixa de 50-60%.
-      if (qIndex === 3 && !sessionStorage.getItem("_meta_quizprogress_fired")) {
-        sessionStorage.setItem("_meta_quizprogress_fired", "1");
-        fbq("trackCustom", "QuizProgress", {
+      guardarResposta(state.step, respostaEscolhida);
+      if (qIndex === 3) {
+        metaEvent("QuizProgress", {
           quiz_progress_percent: Math.round(((qIndex + 1) / QUESTIONS.length) * 100),
           quiz_name: "polimento_rapido_14_dias"
-        });
+        }, { custom: true, once: "_meta_quizprogress_fired" });
       }
       trackResposta(state.step, respostaEscolhida);
       state.step = state.step + 1;
@@ -1342,14 +1429,18 @@
 
     animateAmount(h.weekly);
 
+    // Lead qualificado = terminou as 7 perguntas e chegou à oferta.
+    // CompleteRegistration (evento padrão) 1x por sessão, com as respostas,
+    // para a campanha poder otimizar por quem completa o quiz.
+    metaEvent("CompleteRegistration", dadosDoLead({ status: "quiz_completo" }), { once: "_meta_quizcomplete_fired" });
+
     // Lead + InitiateCheckout: ambos disparam no clique do botão que leva
     // pro checkout externo (Last Link). Este quiz não tem formulário de
     // captura de dado — o clique no CTA final é a ação mais próxima de
     // "lead concluído" que existe no fluxo, por isso os dois eventos
     // ficam juntos aqui. Lead guardado por sessionStorage (1x por sessão,
     // mesmo que o usuário clique o botão mais de uma vez). InitiateCheckout
-    // SEM guard, de propósito: cada clique é uma tentativa real de ir pro
-    // checkout, e deve disparar de novo se o usuário clicar mais de uma vez.
+    // também 1x por sessão (contar pessoas, não cliques).
     // O link abre em nova aba (target="_blank"), então a página atual nunca
     // é descarregada — não é preciso delay artificial antes da navegação,
     // o pixel tem tempo de sobra pra completar o envio dos dois eventos.
@@ -1357,21 +1448,10 @@
       // Etapa 9 da planilha do funil: clicou no botão que leva ao checkout.
       trackFunilStep(STEP_NAMES.length - 1);
 
-      if (!sessionStorage.getItem("_meta_lead_fired")) {
-        var leadEventId = generateEventId();
-        sessionStorage.setItem("_meta_lead_fired", "1");
-        sessionStorage.setItem("_meta_event_id_lead", leadEventId);
-        fbq("track", "Lead", { content_name: "Polimento Rápido em 14 Dias" }, { eventID: leadEventId });
-      }
-
-      var checkoutEventId = generateEventId();
-      sessionStorage.setItem("_meta_event_id_checkout", checkoutEventId);
-      fbq(
-        "track",
-        "InitiateCheckout",
-        { content_name: "Polimento Rápido em 14 Dias", value: 29.9, currency: "BRL" },
-        { eventID: checkoutEventId }
-      );
+      // Lead e InitiateCheckout: 1x por sessão cada (antes o
+      // InitiateCheckout repetia a cada clique e não batia com o Lead).
+      metaEvent("Lead", dadosDoLead(), { once: "_meta_lead_fired" });
+      metaEvent("InitiateCheckout", dadosDoLead({ value: 29.9, currency: "BRL" }), { once: "_meta_checkout_fired" });
     });
   }
 
@@ -1402,6 +1482,9 @@
     if (state.step <= QUESTIONS.length) return renderQuestion(state.step - 1);
     return renderResult();
   }
+
+  // Cópia do PageView do <head> para a API de Conversões (mesmo eventID).
+  if (window.__fqPageViewId) enviarCapi("PageView", window.__fqPageViewId, {});
 
   render();
 })();
