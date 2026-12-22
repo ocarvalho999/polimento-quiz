@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kit Clientes na Mão</title>
+<meta name="description" content="Anúncios, mensagens de WhatsApp e roteiro de parceria prontos para copiar e chamar seus primeiros clientes de polimento de faróis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="../upsell-assets/base.css">
+<style>
+.topo{padding-bottom:44px}
+/* conversa do topo: a mensagem que trava e a que ja vem pronta */
+.tela{margin-top:28px;border-radius:18px;overflow:hidden;background:#e7dfd2;color:#211c14}
+.tela .cab{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#24483a;color:#fff;font-weight:600;font-size:16px}
+.tela .cab i{width:32px;height:32px;border-radius:50%;background:#d9c9a8;color:#24483a;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px}
+.tela .conv{height:214px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end}
+.tela .campo{display:flex;align-items:center;min-height:58px;margin:0 12px 12px;padding:8px 16px;border-radius:26px;background:#fff;font-size:16px;line-height:1.3}
+.tela .campo b{width:2px;height:20px;background:#1f7a4d;margin-left:1px;flex:none;animation:pisca 1s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
+.b{max-width:88%;padding:10px 13px;border-radius:12px;background:#fff;margin:0 0 8px;width:fit-content;font-size:16px;line-height:1.4}.b.eu{background:#d5f5c8;margin-left:auto}
+.leg{font-size:15px;color:var(--mudo);margin-top:12px;text-align:center}
+.texto p{margin-top:16px;max-width:58ch}.texto .forte{font-weight:700;font-size:20px;line-height:1.35}
+.abas{display:flex;gap:8px;margin-top:24px}.abas button{flex:1;min-height:48px;padding:8px 6px;border-radius:10px;border:1px solid var(--linha);background:transparent;color:var(--txt);font:600 15px/1.2 Barlow,sans-serif;cursor:pointer}.abas button[aria-selected=true]{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.amostra{background:#fff;color:var(--luz-txt);border-radius:14px;padding:20px;margin-top:12px}.amostra .de{font-size:15px;color:var(--luz-mudo);margin-bottom:10px}.amostra .t{font-weight:700;font-size:19px;line-height:1.3;margin-bottom:8px}.amostra p+p{margin-top:10px}
+.zap{background:#e7dfd2;padding:16px}.zap .b+.b{margin-top:0}
+.dias{list-style:none;margin:26px 0 0;padding:0}.dias li{display:grid;grid-template-columns:74px 1fr;gap:14px;padding:17px 0;border-top:1px solid #d8cdb7}.dias li:last-child{border-bottom:1px solid #d8cdb7}
+.dias b{font:800 22px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;color:#8a5a00}
+.resp{margin-top:24px;display:grid;gap:22px}.resp .q{font-weight:700;font-size:19px;margin-bottom:8px}.resp .b{max-width:100%;color:#211c14;margin:0}
+.marco{width:min(100%,320px);height:auto;display:block;margin:26px auto 0;border-radius:18px}
+.conta{font:800 clamp(26px,6.6vw,38px)/1.15 "Barlow Semi Condensed",Barlow,sans-serif;text-wrap:balance}
+.serve{margin-top:24px;display:grid;gap:26px}@media(min-width:620px){.serve{grid-template-columns:1fr 1fr}}
+.serve ul{margin:8px 0 0;padding-left:20px}.serve li{margin-top:8px}
+.passos{margin:20px 0 0;padding-left:22px}.passos li{margin-top:8px}
+.fixo{position:fixed;inset:auto 0 0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(19,17,16,.95);border-top:1px solid var(--linha);transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}.fixo.on{transform:none;visibility:visible}
+.fixo .btn{margin:0 auto;max-width:680px;padding:15px 16px;font-size:18px}
+footer{padding-bottom:104px}
+@media(prefers-reduced-motion:reduce){.tela .campo b{animation:none}.fixo{transition:none}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="c">
+  <p class="para">Para quem acabou de entrar no curso de faróis</p>
+  <h1>Seu primeiro cliente começa com uma mensagem. Ela&nbsp;já&nbsp;está&nbsp;escrita.</h1>
+  <p class="sub">Receba 12 anúncios, 30 mensagens de WhatsApp e o roteiro para fechar com lava-jato. Você copia, troca o nome e envia hoje mesmo, sem pagar anúncio.</p>
+  <a class="btn comprar" href="#oferta">Quero o kit por R$&nbsp;67,90</a>
+  <p class="miudo">Pagamento único. 7 dias para pedir o dinheiro de volta.</p>
+  <div class="video" id="video" hidden></div>
+  <div id="foto-topo">
+    <div class="tela" role="img" aria-label="Conversa de WhatsApp: a pessoa começa a escrever, apaga, e depois envia a mensagem pronta do kit: Oi, Carlos! Comecei a fazer polimento de faróis e lembrei do seu Gol. Quer que eu veja se o farol dele tem jeito? É só me mandar uma foto.">
+      <div class="cab" aria-hidden="true"><i>C</i>Carlos</div>
+      <div class="conv" aria-hidden="true"><p class="b eu" id="pronta">Oi, Carlos! Comecei a fazer polimento de faróis e lembrei do seu Gol. Quer que eu veja se o farol dele tem jeito? É só me mandar uma foto.</p></div>
+      <div class="campo" aria-hidden="true"><span id="digita"></span><b></b></div>
+    </div>
+    <p class="leg" id="leg">Mensagem 1 do kit, já com o nome e o carro trocados.</p>
+  </div>
+</div></header>
+
+<section class="claro"><div class="c texto">
+  <h2>O farol fica pronto. E&nbsp;aí, quem você chama?</h2>
+  <p>Você assiste às aulas, compra o material e faz o farol do seu próprio carro. Fica transparente. Dá até vontade de sair mostrando.</p>
+  <p>Aí você abre o WhatsApp, escreve “oi, tudo bem?” e apaga. Escreve de novo e acha que parece golpe. Pensa no preço, fica com vergonha e deixa para amanhã.</p>
+  <p>O amanhã vira semana que vem. O material fica guardado na garagem.</p>
+  <p class="forte">O que trava não é a sua mão. É não saber o que dizer.</p>
+  <p>Foi para essa hora que o Kit Clientes na Mão foi feito. As palavras já estão lá. Seu trabalho é escolher para quem mandar.</p>
+</div></section>
+
+<section><div class="c">
+  <h2>Leia três e veja se você mandaria</h2>
+  <p class="intro">Estes textos são do próprio kit. O que está entre colchetes você troca pelos seus dados.</p>
+  <div class="abas" role="tablist" aria-label="Exemplos do kit">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="true">WhatsApp</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Anúncio na OLX</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Lava-jato</button>
+  </div>
+  <div class="amostra zap" role="tabpanel" id="p1" aria-labelledby="t1">
+    <p class="b">Quanto fica?</p>
+    <p class="b eu">O par fica em R$ [valor] e eu vou até você. Antes de marcar, quero ver a foto, porque se o farol estiver trincado o polimento não resolve e eu já te aviso.</p>
+  </div>
+  <div class="amostra" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+    <p class="t">Farol amarelado? Deixo transparente de novo, na sua casa</p>
+    <p>Faço polimento de faróis em [cidade]. Vou até você e mostro o antes e depois na hora.</p>
+    <p>O par sai por R$ [valor]. Me mande uma foto do seu farol por aqui que eu digo se dá para recuperar.</p>
+  </div>
+  <div class="amostra" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+    <p class="de">O que falar para o dono</p>
+    <p>“Todo dia passa carro com farol amarelo aqui e você não cobra nada por isso. Eu faço o polimento e você fica com R$ [valor] de cada par.”</p>
+    <p>“Posso fazer um farol agora, de graça, em um carro seu? Se você gostar do resultado, a gente combina.”</p>
+  </div>
+</div></section>
+
+<section class="claro"><div class="c">
+  <h2>Você acorda sabendo o que fazer</h2>
+  <p class="intro">A rotina tem 14 dias e leva cerca de 30 minutos por dia, sem contar o tempo do serviço. Começa assim:</p>
+  <ol class="dias">
+    <li><b>Dia 1</b><div><h3>Chame quem já conhece você</h3><p>Tire a foto do “antes” no seu carro e mande a mensagem 1 para 5 conhecidos.</p></div></li>
+    <li><b>Dia 2</b><div><h3>Conte para todo mundo</h3><p>Publique o anúncio 5 no seu perfil e chame mais 5 pessoas.</p></div></li>
+    <li><b>Dia 3</b><div><h3>Ponha o anúncio no ar</h3><p>Publique o anúncio 1 na OLX, na categoria Serviços.</p></div></li>
+    <li><b>Dia 6</b><div><h3>Visite um lava-jato</h3><p>Leve o roteiro de parceria, com a proposta e as respostas prontas.</p></div></li>
+    <li><b>Dia 14</b><div><h3>Veja o que funcionou</h3><p>A planilha mostra de onde vieram os pedidos. Você repete o que trouxe mais gente.</p></div></li>
+  </ol>
+</div></section>
+
+<section><div class="c">
+  <h2>E se a pessoa disser “achei caro”?</h2>
+  <p class="intro">É aqui que muita gente baixa o preço na hora. Com o kit, você já tem a resposta.</p>
+  <div class="resp">
+    <div><p class="q">“Achei caro”</p><p class="b eu">Entendo. O valor inclui os dois faróis, o material e a proteção no final, e você só paga depois de ver o resultado. Se preferir, posso fazer um farol primeiro, por R$ [valor de um]. Você olha e decide se faço o outro.</p></div>
+    <div><p class="q">“Vou pensar”</p><p class="b eu">Claro, sem pressa. Ficou alguma dúvida sobre o serviço ou é mais a questão do valor? Pergunto só para ver se consigo ajudar.</p></div>
+    <div><p class="q">Recebeu o preço e sumiu</p><p class="b eu">Oi, [nome]! Conseguiu ver o orçamento do farol? Se quiser, separo um horário para você esta semana.</p></div>
+  </div>
+  <a class="btn comprar" href="#oferta">Quero as respostas prontas</a>
+</div></section>
+
+<section class="claro"><div class="c">
+  <h2>Tudo o que você recebe</h2>
+  <img class="foto" src="../upsell-assets/kit-paginas.jpg" width="1360" height="860" loading="lazy" alt="Três páginas do kit: a rotina de 14 dias, um anúncio para a OLX e o roteiro do lava-jato">
+  <ul class="lista">
+    <li><h3>30 mensagens de WhatsApp</h3><p>Do primeiro “oi” ao pedido de indicação, passando por orçamento, objeção e quem sumiu.</p></li>
+    <li><h3>12 anúncios prontos</h3><p>Para OLX, Facebook, Instagram, status e grupos do bairro. Servem para atender em casa ou no endereço do cliente.</p></li>
+    <li><h3>Roteiro de parceria</h3><p>O que dizer em lava-jato, oficina e revenda de usados, e o que responder se o dono recusar.</p></li>
+    <li><h3>Rotina de 14 dias</h3><p>Para quem escrever e o que publicar em cada dia.</p></li>
+    <li><h3>Roteiro das fotos</h3><p>As fotos que você tira com o celular para o antes e depois ficar claro.</p></li>
+    <li><h3>Planilha de clientes</h3><p>Quem pediu preço, quem marcou, quem pagou e quem você precisa chamar de novo.</p></li>
+  </ul>
+</div></section>
+
+<section><div class="c">
+  <h2>É esta mensagem que a gente quer receber de você</h2>
+  <p class="intro">O Marco, aluno do curso, mandou isto depois do primeiro serviço. O print mostra o resultado dele com o curso. O kit ajuda na parte de chamar as pessoas.</p>
+  <img class="marco" src="../upsell-assets/aluno-marco.jpg" width="700" height="1516" loading="lazy" alt="Conversa de WhatsApp: Marco escreve que entregou o primeiro serviço e recebeu o Pix, com fotos do farol antes e depois">
+</div></section>
+
+<section class="claro"><div class="c">
+  <p class="conta">Um único farol a R$&nbsp;140 paga o kit e ainda sobram R$&nbsp;72,10.</p>
+  <p class="intro">R$&nbsp;140 por farol é o preço de referência do curso, sem descontar o material. Quem define o seu preço é você. E os textos continuam seus para o segundo, o décimo e todos os próximos clientes.</p>
+  <div class="serve">
+    <div><h3>O kit é para você se</h3><ul><li>trava na hora de escrever ou de falar o preço</li><li>quer começar sem gastar com anúncio</li><li>tem 30 minutos por dia para chamar gente</li></ul></div>
+    <div><h3>Não compre se</h3><ul><li>você já tem clientes suficientes</li><li>não pretende mandar mensagem para ninguém</li><li>espera cliente garantido sem fazer contato</li></ul></div>
+  </div>
+</div></section>
+
+<section id="oferta"><div class="c"><div class="oferta">
+  <h2>Kit Clientes na Mão</h2>
+  <p class="intro">30 mensagens, 12 anúncios, roteiro de parceria, roteiro das fotos, rotina de 14 dias e planilha.</p>
+  <p class="preco">R$&nbsp;67,90</p><p>Pagamento único, no Pix ou cartão</p>
+  <a class="btn comprar" href="#oferta">Quero o kit por R$&nbsp;67,90</a>
+  <ol class="passos"><li>Este pagamento é separado do curso. No Pix, você gera um código novo.</li><li>Pagou, o acesso chega no seu e-mail.</li><li>Você escolhe 5 conhecidos e manda a primeira mensagem.</li></ol>
+  <p class="intro">Abra, leia e use. Se não servir para você, peça o dinheiro de volta em até 7 dias.</p>
+  <button class="nao" id="nao" type="button">Não quero, obrigado</button>
+  <p class="recusa" id="recusa" hidden>Tudo certo. Seu acesso ao curso continua normal, é só entrar pelo link que chegou no seu e-mail. Pode fechar esta página.</p>
+</div></div></section>
+
+<section style="padding-top:0"><div class="c">
+  <h2>Antes de decidir</h2>
+  <div class="faq"><details><summary>O curso já não ensina a conseguir clientes?</summary><p>Ensina quais canais usar, como cobrar e como responder objeções. O kit entrega o texto de cada um pronto para copiar. O curso funciona sozinho, e o kit poupa o trabalho de escrever.</p></details><details><summary>Vocês garantem clientes?</summary><p>Não. O kit entrega os textos e a rotina. O resultado depende de quantas pessoas você chama, da sua região e do seu preço.</p></details><details><summary>Tenho que pagar anúncio?</summary><p>Não. O kit usa anúncio comum da OLX, posts no seu perfil e em grupos do bairro, WhatsApp e parcerias. A OLX limita a quantidade de anúncios grátis e cobra por destaque, que é opcional. O kit não usa o Marketplace, porque o Facebook não permite oferecer serviço automotivo lá.</p></details><details><summary>E se eu ainda não fiz nenhum farol?</summary><p>Comece pelo seu próprio carro ou pelo de alguém próximo. O kit tem uma mensagem para pedir esse primeiro farol a um amigo e o roteiro das fotos.</p></details><details><summary>Tenho vergonha de oferecer. Serve para mim?</summary><p>As primeiras mensagens são para gente que já conhece você, uma por uma. São curtas e pedem só uma foto do farol.</p></details><details><summary>Como eu recebo?</summary><p>O acesso chega no e-mail usado na compra, depois que o pagamento é aprovado.</p></details></div>
+</div></section>
+<footer class="c">Resultados dependem da sua prática, da sua região e do preço que você cobra. Não há garantia de número de clientes ou de ganhos.</footer>
+<div class="fixo" id="fixo"><a class="btn comprar" href="#oferta">Quero o kit por R$&nbsp;67,90</a></div>
+<script>
+window.PAGINA = {
+  nome: "Kit Clientes na Mão",
+  preco: 67.90,
+  checkout: "https://lastlink.com/p/CAC77EE77/checkout-payment/", // Lastlink, R$ 67,90
+  acesso: "",   // opcional: link da área de membros, para quem recusar
+  recusa: "../clientes-oferta/", // quem toca em "Não quero" vai para a oferta de R$ 47,90
+  video: ""     // mini VSL: link de incorporação (YouTube, Vimeo, Panda) ou .mp4
+};
+</script>
+<script src="../upsell-assets/base.js"></script>
+<script>
+(function(){
+  // Abas dos exemplos
+  var t=[].slice.call(document.querySelectorAll('[role=tab]'));function ir(i){t.forEach(function(b,j){var s=i===j;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!s})}
+  t.forEach(function(b,i){b.onclick=function(){ir(i)};b.onkeydown=function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){var n=(i+d+t.length)%t.length;ir(n);t[n].focus()}}});
+
+  // Botão fixo: aparece depois do topo e some quando a oferta está na tela
+  var topo=true,of=false,fixo=document.getElementById('fixo');
+  if(window.IntersectionObserver){
+    var pinta=function(){fixo.classList.toggle('on',!topo&&!of)};
+    new IntersectionObserver(function(e){topo=e[0].isIntersecting;pinta()}).observe(document.querySelector('.topo'));
+    new IntersectionObserver(function(e){of=e[0].isIntersecting;pinta()}).observe(document.getElementById('oferta'));
+  }
+
+  // Topo: digita, apaga, e a mensagem pronta é enviada. Roda uma vez.
+  var campo=document.getElementById('digita'),pronta=document.getElementById('pronta'),leg=document.getElementById('leg');
+  if(window.PAGINA.video||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var fim=leg.textContent;pronta.style.visibility='hidden';leg.textContent='Sem o kit: escreve, apaga e deixa para amanhã.';
+  var f=['Oi, tudo bem?','Então, é que eu comecei a'],n=0,i=0,apaga=false;
+  (function passo(){
+    var s=f[n];
+    if(!apaga){campo.textContent=s.slice(0,++i);if(i===s.length){apaga=true;return setTimeout(passo,900)}return setTimeout(passo,60)}
+    campo.textContent=s.slice(0,--i);if(i>0)return setTimeout(passo,28);
+    apaga=false;if(++n<f.length)return setTimeout(passo,400);
+    setTimeout(function(){pronta.style.visibility='';leg.textContent=fim},600);
+  })();
+})();
+</script>
+</body>
+</html>
