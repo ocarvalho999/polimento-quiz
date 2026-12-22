@@ -9,6 +9,20 @@
   // Só conta com `contar` em window.PAGINA e no site publicado. Abrir com ?teste=1 não conta.
   var PLANILHA = "https://script.google.com/macros/s/AKfycbwsSQlbgzkUZxyUcnY5Y4nTGNTS-C7gF8cCnmHvTKA-ksv1Cphs8R6GICVXtmkjtnry/exec";
   var ETAPAS = { "viu a página": 101, "viu o preço": 102, "clicou em comprar": 103, "recusou": 104 };
+  // Meta: com `meta` em window.PAGINA, cada etapa vira um evento PERSONALIZADO (ex.: Kit67_Viu).
+  // Nunca usar aqui Purchase, InitiateCheckout, Lead ou PageView: as campanhas otimizam para
+  // Purchase do curso no mesmo pixel, e a conta da Meta descarta os parametros que separariam o kit.
+  var NOMES_META = { "viu a página": "Viu", "viu o preço": "ViuPreco", "clicou em comprar": "Clicou", "recusou": "Recusou" };
+  function meta(acao) {
+    if (!P.meta) return;
+    if (!window.fbq) {
+      !function(f,b,e,v,n,t,s){n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+      fbq("set", "autoConfig", false, "1393400136040676"); // sem eventos automaticos de botao
+      var ext = ""; try { ext = localStorage.getItem("_fq_ext_id") || ""; } catch (e) {} // mesmo ID anonimo do quiz
+      fbq("init", "1393400136040676", ext ? { external_id: ext } : {});
+    }
+    fbq("trackCustom", P.meta + "_" + NOMES_META[acao]);
+  }
   function conta(acao) {
     if (!P.contar || location.hostname !== "polimento-quiz.vercel.app") return;
     try {
@@ -20,6 +34,7 @@
       var feito = "_kit_" + P.contar + "_" + ETAPAS[acao];
       if (s.getItem(feito)) return; // 1x por visita
       s.setItem(feito, "1");
+      try { meta(acao); } catch (e) {}
       fetch(PLANILHA, {
         method: "POST", mode: "no-cors", keepalive: true,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -46,7 +61,7 @@
 
   // Pixel só no site publicado, para testes não chegarem na Meta.
   function evento(nome) {
-    if (window.fbq) fbq("track", nome, { content_name: P.nome, content_category: "backend_polimento", value: P.preco, currency: "BRL" });
+    if (noAr && window.fbq) fbq("track", nome, { content_name: P.nome, content_category: "backend_polimento", value: P.preco, currency: "BRL" });
   }
   if (noAr) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
