@@ -5,6 +5,35 @@
   // Pixel desligado nos upsells por decisao do Bruno (12/12/2026). Para ligar: pixel: true em window.PAGINA.
   var noAr = P.pixel === true && location.hostname === "polimento-quiz.vercel.app";
 
+  // Contagem na planilha do funil (aba Respostas, etapas 101+), sem pixel e sem dado pessoal.
+  // Só conta com `contar` em window.PAGINA e no site publicado. Abrir com ?teste=1 não conta.
+  var PLANILHA = "https://script.google.com/macros/s/AKfycbwsSQlbgzkUZxyUcnY5Y4nTGNTS-C7gF8cCnmHvTKA-ksv1Cphs8R6GICVXtmkjtnry/exec";
+  var ETAPAS = { "viu a página": 101, "viu o preço": 102, "clicou em comprar": 103, "recusou": 104 };
+  function conta(acao) {
+    if (!P.contar || location.hostname !== "polimento-quiz.vercel.app") return;
+    try {
+      var q = new URLSearchParams(location.search), s = sessionStorage;
+      if (q.get("teste")) s.setItem("_kit_teste", "1");
+      if (s.getItem("_kit_teste")) return;
+      var id = s.getItem("_kit_sessao");
+      if (!id) { id = "K-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); s.setItem("_kit_sessao", id); }
+      var feito = "_kit_" + P.contar + "_" + ETAPAS[acao];
+      if (s.getItem(feito)) return; // 1x por visita
+      s.setItem(feito, "1");
+      fetch(PLANILHA, {
+        method: "POST", mode: "no-cors", keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ tipo: "resposta", session_id: id, etapa_indice: ETAPAS[acao], etapa_nome: P.contar, resposta: acao, utm_source: q.get("utm_source") || "", utm_campaign: q.get("utm_campaign") || "" })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  conta("viu a página");
+  var preco = document.querySelector("#oferta .preco");
+  if (preco && window.IntersectionObserver) {
+    var olho = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { olho.disconnect(); conta("viu o preço"); } });
+    olho.observe(preco);
+  }
+
   // Vídeo (mini VSL): preencheu P.video, aparece no topo e a foto sai.
   if (P.video) {
     var box = document.getElementById("video"), foto = document.getElementById("foto-topo");
@@ -32,6 +61,7 @@
     $(".comprar").forEach(function (a) {
       a.href = u.toString();
       a.addEventListener("click", function () {
+        conta("clicou em comprar");
         var k = "_ck_" + P.nome;
         try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
         evento("InitiateCheckout");
@@ -46,6 +76,7 @@
   // Recusa: vai para o downsell (com as UTMs), para o curso, ou avisa que o acesso continua normal.
   var nao = document.getElementById("nao");
   nao.addEventListener("click", function () {
+    conta("recusou");
     if (P.recusa) { location.href = P.recusa + location.search; return; }
     if (P.acesso) { location.href = P.acesso; return; }
     document.getElementById("recusa").hidden = false;
