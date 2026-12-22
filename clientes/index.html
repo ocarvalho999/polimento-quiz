@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../upsell-assets/base.css">
 <style>
 .topo{padding-bottom:44px}
+.curso{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-bottom:24px;font-size:16px;line-height:1.45}
 /* conversa do topo: a mensagem que trava e a que ja vem pronta */
 .tela{margin-top:28px;border-radius:18px;overflow:hidden;background:#e7dfd2;color:#211c14}
 .tela .cab{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#24483a;color:#fff;font-weight:600;font-size:16px}
@@ -41,6 +42,7 @@ footer{padding-bottom:104px}
 </head>
 <body>
 <header class="topo"><div class="c">
+  <p class="curso" id="curso" hidden><b>Obrigado pela compra do curso!</b> O acesso chega no e-mail da compra assim que o pagamento é aprovado. Antes de ir, veja isto:</p>
   <p class="para">Para quem acabou de entrar no curso de faróis</p>
   <h1>Seu primeiro cliente começa com uma mensagem. Ela&nbsp;já&nbsp;está&nbsp;escrita.</h1>
   <p class="sub">Receba 12 anúncios, 30 mensagens de WhatsApp e o roteiro para fechar com lava-jato. Você copia, troca o nome e envia hoje mesmo, sem pagar anúncio.</p>
@@ -172,6 +174,9 @@ window.PAGINA = {
 <script src="../upsell-assets/base.js"></script>
 <script>
 (function(){
+  // Aviso do acesso ao curso: só para quem chega da compra na Lastlink
+  if(new URLSearchParams(location.search).get("utm_source")==="upsell")document.getElementById("curso").hidden=false;
+
   // Abas dos exemplos
   var t=[].slice.call(document.querySelectorAll('[role=tab]'));function ir(i){t.forEach(function(b,j){var s=i===j;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!s})}
   t.forEach(function(b,i){b.onclick=function(){ir(i)};b.onkeydown=function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){var n=(i+d+t.length)%t.length;ir(n);t[n].focus()}}});
