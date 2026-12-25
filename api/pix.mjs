@@ -80,7 +80,7 @@ async function reservar(fone) {
   throw new Error("Brevo reserva " + r.status);
 }
 
-// Sem link na primeira mensagem: link de número desconhecido parece golpe e gera denúncia.
+// O link do plano já vai na primeira mensagem, a pedido do Bruno (25/12/2026).
 export function mensagem(v) {
   return `Oi${v.nome ? ", " + v.nome : ""}! Tudo bem? Aqui é da equipe do curso Farol Lucrativo, de restauração de faróis.
 
@@ -89,7 +89,7 @@ Vi que você gerou ${v.pro ? "o Pix do Plano PRO, de" : "um Pix de"} R$ ${v.valo
 1 - Medo de ser golpe
 2 - Não entendi bem ${v.pro ? "o que vem no Plano PRO" : "como funciona o curso"}
 3 - Tenho outra dúvida
-
+${v.link ? `\nSe quiser concluir o pagamento, é por aqui: ${v.link}\n` : ""}
 Se já pagou, pode desconsiderar.`;
 }
 
