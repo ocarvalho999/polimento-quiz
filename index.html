@@ -396,11 +396,42 @@
     box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
   }
   .btn-primary:hover { filter: brightness(1.06); }
-  #cta-btn {
+
+  /* Dois planos no fim da oferta */
+  .planos { display: flex; flex-direction: column; gap: 22px; }
+  .plano {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 16px 16px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .plano-pro { border: 2px solid #70AD06; padding-top: 24px; }
+  .plano-selo {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 4px 14px;
+    border-radius: 100px;
     background: #70AD06;
     color: #fff;
-    box-shadow: 0 10px 24px -10px rgba(112, 173, 6, 0.7);
+    font-size: 11.5px;
+    font-weight: 800;
   }
+  .plano h3 { margin: 0; font-size: 18px; text-align: center; }
+  .plano-preco { font-size: 34px; font-weight: 800; text-align: center; line-height: 1; font-variant-numeric: tabular-nums; }
+  .plano-un { margin: -4px 0 0; font-size: 12.5px; text-align: center; color: var(--text-muted); }
+  .plano ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.45; }
+  .plano li { position: relative; padding-left: 22px; }
+  .plano li::before { content: "✓"; position: absolute; left: 0; font-weight: 900; color: #70AD06; }
+  .plano-bonus { margin: 2px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(112, 173, 6, 0.18); font-size: 14px; font-weight: 800; text-align: center; }
+  .btn-pro { background: #70AD06; color: #fff; box-shadow: 0 10px 24px -10px rgba(112, 173, 6, 0.7); }
+  .btn-essencial { background: transparent; color: var(--text); border: 2px solid #70AD06; }
 
   .footnote {
     font-size: 12px;
@@ -852,7 +883,8 @@
 <script>
 (function () {
   var root = document.getElementById("card");
-  var CHECKOUT_URL = "https://lastlink.com/p/C7A5A2EF2/checkout-payment/";
+  var CHECKOUT_URL = "https://lastlink.com/p/C7A5A2EF2/checkout-payment/"; // R$ 29,90 (ao voltar, a Lastlink leva ao de R$ 19,90)
+  var CHECKOUT_PRO_URL = "https://lastlink.com/p/CAEAE45B1/checkout-payment/"; // PRO, R$ 47,90 (ao voltar, leva ao de R$ 29,90)
 
   // Funil de etapas (monitoramento de % de acesso/abandono por tela) —
   // cole aqui a URL do Web App do Apps Script (mesmo padrão do
@@ -896,7 +928,7 @@
     enviarFunil({
       tipo: "resposta",
       etapa_indice: step,
-      etapa_nome: STEP_NAMES[step] || ("Etapa " + step),
+      etapa_nome: step === 10 ? "Plano escolhido" : STEP_NAMES[step] || ("Etapa " + step),
       resposta: resposta
     });
   }
@@ -1396,7 +1428,7 @@
       '<div class="pricing-hero">' +
       '<p class="pricing-hero-text">Aprenda a técnica completa e transforme um investimento de <b>menos de R$ 200</b> em serviços de <b>R$ 140 a R$ 280</b>. Sua porta de entrada na estética automotiva.</p>' +
       '<video class="video-embed" src="assets/vsl-farois.mp4" poster="assets/vsl-farois-poster.jpg" controls playsinline preload="metadata"></video>' +
-      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Investimento único</div><div class="price"><span class="old-price">De R$ 67,90</span>R$ 29,90</div><span class="offer-box-link">👇 Garanta sua vaga na oferta relâmpago</span></div>' +
+      '<div class="offer-box"><div class="step-label" style="margin-bottom:2px">Pagamento único, a partir de</div><div class="price"><span class="old-price">De R$ 67,90</span>R$ 29,90</div><span class="offer-box-link">👇 Garanta sua vaga na oferta relâmpago</span></div>' +
       '<div class="stat-grid">' +
       '<div class="stat-card"><div class="stat-label">Investimento em produtos</div><div class="stat-value">Menos de R$ 200</div><div class="stat-sub">o curso custa apenas R$ 29,90</div></div>' +
       '<div class="stat-card"><div class="stat-label">Por serviço</div><div class="stat-value">R$ 140–280</div></div>' +
@@ -1429,7 +1461,19 @@
       '<div class="trust-card"><div class="icon">📱</div><div class="title">Celular e computador</div><div class="sub">Onde estiver, quando quiser</div></div>' +
       "</div>" +
       scarcityBanner +
-      '<a class="btn btn-primary" id="cta-btn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero começar agora por R$ 29,90</a>' +
+      '<h2 class="curriculum-title">Escolha o seu plano</h2>' +
+      '<div class="planos">' +
+      '<div class="plano plano-pro"><span class="plano-selo">Mais completo</span>' +
+      "<h3>Plano PRO</h3>" +
+      '<div class="plano-preco">R$ 47,90</div><p class="plano-un">Pagamento único</p>' +
+      "<ul><li><b>Tudo do Plano Essencial</b></li></ul><p class=\"plano-bonus\">🎁 Bônus especial do PRO</p><ul><li>Grupo de alunos no WhatsApp</li><li>Guia Vender e Cobrar</li><li>Desafio Primeiro Farol em 14 Dias</li><li>Ficha “Esse Farol Tem Jeito?”</li><li>Calculadora de Preço e Lucro</li></ul>" +
+      '<a class="btn btn-pro" data-plano="pro" href="' + CHECKOUT_PRO_URL + '" target="_blank" rel="noopener noreferrer">Quero o PRO por R$ 47,90</a></div>' +
+      '<div class="plano">' +
+      "<h3>Plano Essencial</h3>" +
+      '<div class="plano-preco">R$ 29,90</div><p class="plano-un">Pagamento único</p>' +
+      "<ul><li>Aulas do curso</li><li>Jornada até o primeiro farol</li><li>Certificado digital</li></ul>" +
+      '<a class="btn btn-essencial" data-plano="essencial" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Quero por R$ 29,90</a></div>' +
+      "</div>" +
       "</div>";
     root.innerHTML = html;
 
@@ -1450,14 +1494,22 @@
     // O link abre em nova aba (target="_blank"), então a página atual nunca
     // é descarregada — não é preciso delay artificial antes da navegação,
     // o pixel tem tempo de sobra pra completar o envio dos dois eventos.
-    document.getElementById("cta-btn").addEventListener("click", function () {
-      // Etapa 9 da planilha do funil: clicou no botão que leva ao checkout.
-      trackFunilStep(STEP_NAMES.length - 1);
+    root.querySelectorAll("[data-plano]").forEach(function (botao) {
+      botao.addEventListener("click", function () {
+        var pro = botao.dataset.plano === "pro";
+        // Etapa 9 da planilha do funil: clicou em um botão que leva ao checkout.
+        trackFunilStep(STEP_NAMES.length - 1);
+        // Aba "Respostas", etapa 10: qual plano foi clicado (1x por plano).
+        var flag = "_funil_plano_" + botao.dataset.plano;
+        if (!sessionStorage.getItem(flag)) {
+          sessionStorage.setItem(flag, "1");
+          trackResposta(10, pro ? "PRO R$ 47,90" : "Essencial R$ 29,90");
+        }
 
-      // Lead e InitiateCheckout: 1x por sessão cada (antes o
-      // InitiateCheckout repetia a cada clique e não batia com o Lead).
-      metaEvent("Lead", dadosDoLead(), { once: "_meta_lead_fired" });
-      metaEvent("InitiateCheckout", dadosDoLead({ value: 29.9, currency: "BRL" }), { once: "_meta_checkout_fired" });
+        // Lead e InitiateCheckout: 1x por sessão cada (contar pessoas, não cliques).
+        metaEvent("Lead", dadosDoLead(), { once: "_meta_lead_fired" });
+        metaEvent("InitiateCheckout", dadosDoLead({ value: pro ? 47.9 : 29.9, currency: "BRL" }), { once: "_meta_checkout_fired" });
+      });
     });
   }
 
