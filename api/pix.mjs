@@ -16,6 +16,8 @@ const PRODUTO = "farol lucrativo";
 const LISTA_ALUNOS = 3; // api/lastlink.js põe aqui quem pagou o curso
 const ESPERA = 285000;
 const FATURA = "https://invoices.lastlink.com/";
+// Código do checkout → plano. O de R$ 29,90 é o mesmo no quiz e na página de vendas.
+const ESSENCIAL = "C7A5A2EF2", PRO = "CAEAE45B1";
 const BREVO = "https://api.brevo.com/v3/contacts";
 
 const limpo = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -39,12 +41,17 @@ export function ler(b) {
   const c = d.Buyer || {}, fone = telefone(c.PhoneNumber), email = limpo(c.Email);
   const url = String(p.InvoiceUrl || p.InvoiceURL || "");
   if (!fone || !/^\S+@\S+\.\S+$/.test(email)) return "contato";
-  if (!url.startsWith(FATURA) || url.length === FATURA.length) return "fatura";
   const nome = String(c.Name || "").trim().split(/\s+/)[0].slice(0, 30);
   const valor = Number(p.Price && p.Price.Value);
   if (!(valor > 0)) return "valor";
+  // A Lastlink diz de qual checkout veio; sem isso, o preço exato decide.
+  const oferta = (String((d.Offer && d.Offer.Url) || "").match(/^https:\/\/lastlink\.com\/p\/([A-Z0-9]+)/i) || [])[1];
+  const codigo = oferta ? oferta.toUpperCase() : valor === 47.9 ? PRO : valor === 29.9 ? ESSENCIAL : "";
+  const fatura = url.startsWith(FATURA) && url.length > FATURA.length;
   return {
-    fone, email, fatura: url.slice(FATURA.length),
+    fone, email, fatura, pro: codigo === PRO,
+    // Sem link da fatura, vai o do checkout que a pessoa usou.
+    link: fatura ? url : codigo ? `https://lastlink.com/p/${codigo}/checkout-payment/` : "",
     nome: nome ? nome[0].toUpperCase() + nome.slice(1).toLowerCase() : "",
     valor: valor.toFixed(2).replace(".", ","),
   };
@@ -77,10 +84,10 @@ async function reservar(fone) {
 export function mensagem(v) {
   return `Oi${v.nome ? ", " + v.nome : ""}! Tudo bem? Aqui é da equipe do curso Farol Lucrativo, de restauração de faróis.
 
-Vi que você gerou um Pix de R$ ${v.valor}, mas o pagamento ainda não apareceu por aqui. Ficou alguma dúvida em que eu possa ajudar? Me responde só com o número:
+Vi que você gerou ${v.pro ? "o Pix do Plano PRO, de" : "um Pix de"} R$ ${v.valor}, mas o pagamento ainda não apareceu por aqui. Ficou alguma dúvida em que eu possa ajudar? Me responde só com o número:
 
 1 - Medo de ser golpe
-2 - Não entendi bem como funciona o curso
+2 - Não entendi bem ${v.pro ? "o que vem no Plano PRO" : "como funciona o curso"}
 3 - Tenho outra dúvida
 
 Se já pagou, pode desconsiderar.`;
@@ -89,8 +96,12 @@ Se já pagou, pode desconsiderar.`;
 // Respostas prontas, um botão cada. A opção 3 o Bruno responde na conversa.
 export const respostas = (v) => [
   ["Respondeu 1: medo de golpe", "É normal ter esse receio. O pagamento é feito pela Lastlink, a plataforma onde o curso fica hospedado, e o acesso chega no seu e-mail depois que o Pix é confirmado. Você também tem 30 dias de garantia: se não gostar, é só pedir o dinheiro de volta. Quer que eu te mande o link do seu Pix de novo?"],
-  ["Respondeu 2: como funciona", "É um curso em vídeo que ensina, passo a passo, a restaurar faróis amarelados e foscos, para você oferecer como serviço. Você assiste pelo celular, no seu ritmo. É um pagamento único, sem mensalidade. O que mais você quer saber?"],
-  ["Mandar o link do Pix", `Aqui está o seu Pix: ${FATURA + v.fatura}\n\nSe já tiver vencido, me avisa que eu te ajudo.`],
+  ["Respondeu 2: como funciona", v.pro
+    ? "O Plano PRO tem as aulas em vídeo, que ensinam passo a passo a restaurar faróis amarelados e foscos, e mais: o guia Vender e Cobrar, o grupo de alunos no WhatsApp, o desafio de 14 dias, a ficha para avaliar o farol e a calculadora de preço e lucro. Você assiste pelo celular, no seu ritmo. É um pagamento único, sem mensalidade. O que mais você quer saber?"
+    : "É um curso em vídeo que ensina, passo a passo, a restaurar faróis amarelados e foscos, para você oferecer como serviço. Você assiste pelo celular, no seu ritmo. É um pagamento único, sem mensalidade. O que mais você quer saber?"],
+  ...(v.link ? [["Mandar o link do Pix", v.fatura
+    ? `Aqui está o seu Pix${v.pro ? " do Plano PRO" : ""}: ${v.link}\n\nSe já tiver vencido, me avisa que eu te ajudo.`
+    : `Aqui está o link para concluir a sua compra${v.pro ? " do Plano PRO" : ""}: ${v.link}\n\nÉ só escolher Pix que ele gera um código novo.`]] : []),
 ];
 
 const botao = (v, nome, texto) => [{ text: nome, url: `https://wa.me/${v.fone}${texto ? "?text=" + encodeURIComponent(texto) : ""}` }];
@@ -106,7 +117,7 @@ async function avisar(v) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: env("TELEGRAM_CHAT_ID"),
-        text: `Pix não pago: ${v.nome || "sem nome"}, R$ ${v.valor}\n\nToque no primeiro botão, confira e envie. Os outros são respostas prontas para quando a pessoa responder.` + (aula ? `\n\nAula grátis: ${aula}` : ""),
+        text: `Pix não pago: ${v.nome || "sem nome"}, ${v.pro ? "Plano PRO, " : ""}R$ ${v.valor}\n\nToque no primeiro botão, confira e envie. Os outros são respostas prontas para quando a pessoa responder.` + (aula ? `\n\nAula grátis: ${aula}` : ""),
         link_preview_options: { is_disabled: true },
         reply_markup: { inline_keyboard },
       }),
@@ -121,8 +132,8 @@ export async function recuperar(v, espera = ESPERA) {
   try {
     await dormir(espera);
     if (env("RECUPERACAO_PIX") !== "on") return "desligado";
-    if (await jaPagou(v.email)) return "pago";
-    if (!(await reservar(v.fone))) return "repetido";
+    if (await jaPagou(v.email)) { console.log("pix: ja pagou"); return "pago"; }
+    if (!(await reservar(v.fone))) { console.log("pix: numero repetido"); return "repetido"; }
     await avisar(v);
     console.log("pix: avisado");
     return "avisado";
